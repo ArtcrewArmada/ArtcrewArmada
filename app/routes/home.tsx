@@ -1,6 +1,7 @@
 import { useParams, Link } from "react-router";
 import { getTranslation } from "~/locales/dictionary";
 import { PageHero } from "~/components/ui/page-hero";
+import { AtelierArtifactShowcase } from "~/components/3d/AtelierArtifactShowcase";
 
 export default function Home() {
   const params = useParams();
@@ -17,6 +18,9 @@ export default function Home() {
         desc={s.desc || t.home.manifestoDesc1}
         tagline={(t.home as any).manifestoSubtitle}
       />
+
+      {/* 1.5 Interactive 3D Atelier Relic Showcase */}
+      <AtelierArtifactShowcase lang={lang} />
 
       {/* 2. Manifesto Details Section */}
       <section className="max-w-5xl mx-auto px-6 py-20 border-b border-[#F5F2EA]/5">
