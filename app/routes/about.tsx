@@ -1,12 +1,19 @@
+import { useState } from "react";
 import { useParams } from "react-router";
 import { getTranslation } from "~/locales/dictionary";
-import { Logo } from "~/components/branding/logo";
 import { PageHero } from "~/components/ui/page-hero";
+
+const R2_OUR_STORY = "https://pub-fbe4c0b88b1c4967a575e56eb5f39ecf.r2.dev/Our%20Story";
+const storyImg = (n: number) => `${R2_OUR_STORY}/Our%20Story${n}.jpg`;
+const FOUNDER_PORTRAIT = `${R2_OUR_STORY}/Wipawadee%20Lopez/Wipawadee%20Lopez-workbench.jpg`;
+
+const ARCHIVE_NUMS = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 
 export default function About() {
   const params = useParams();
   const lang = params.lang || "th";
   const t = getTranslation(lang);
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   
   // fallback if t.about is undefined
   const about = (t as any).about || {};
@@ -50,6 +57,25 @@ export default function About() {
                 <p>{about.story.p2}</p>
                 <p className="italic text-center py-4 text-[#F5F2EA]/70 text-base">{about.story.p3}</p>
                 <p>{about.story.p4}</p>
+              </div>
+
+              {/* Editorial Story Diptych */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+                {[1, 2].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setLightboxSrc(storyImg(n))}
+                    className="group aspect-[4/3] overflow-hidden border border-[#F5F2EA]/10 bg-[#111111] cursor-pointer"
+                  >
+                    <img
+                      src={storyImg(n)}
+                      alt={`ArtCrew ARMADA Our Story ${n}`}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                    />
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -95,11 +121,17 @@ export default function About() {
               </div>
               
               <div className="flex justify-center py-6">
-                <img 
-                  src="https://pub-fbe4c0b88b1c4967a575e56eb5f39ecf.r2.dev/founder.jpg" 
-                  alt={about.founderName || "Wipawadee Lopez"}
-                  className="w-40 h-40 sm:w-48 sm:h-48 rounded-full object-cover border-2 border-[#B08A3E]/30 opacity-90 transition-transform duration-500 group-hover:scale-105"
-                />
+                <button
+                  type="button"
+                  onClick={() => setLightboxSrc(FOUNDER_PORTRAIT)}
+                  className="cursor-pointer group/img"
+                >
+                  <img
+                    src={FOUNDER_PORTRAIT}
+                    alt={about.founderName || "Wipawadee Lopez"}
+                    className="w-44 h-44 sm:w-52 sm:h-52 rounded-full object-cover border-2 border-[#B08A3E]/40 opacity-95 transition-transform duration-500 group-hover/img:scale-105"
+                  />
+                </button>
               </div>
 
               <div className="border-t border-[#F5F2EA]/10 pt-4 space-y-2 text-xs font-sans text-[#F5F2EA]/85">
@@ -143,6 +175,25 @@ export default function About() {
               <p className="font-serif text-sm md:text-base text-[#F5F2EA]/85 leading-relaxed italic">
                 {about.expertiseVal}
               </p>
+            </div>
+
+            {/* Founder in Action Photos */}
+            <div className="grid grid-cols-2 gap-4 pt-2">
+              {[3, 4].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setLightboxSrc(storyImg(n))}
+                  className="group aspect-[4/3] overflow-hidden border border-[#F5F2EA]/10 bg-[#111111] cursor-pointer"
+                >
+                  <img
+                    src={storyImg(n)}
+                    alt={`Wipawadee Lopez atelier ${n}`}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                  />
+                </button>
+              ))}
             </div>
           </div>
 
@@ -393,18 +444,61 @@ export default function About() {
             </p>
           </div>
           
-          <div className="lg:col-span-6 bg-[#1A1A1A] border border-[#F5F2EA]/10 p-6 md:p-8 flex flex-col justify-center items-center aspect-auto sm:aspect-[16/9] py-12 relative overflow-hidden">
-            <div className="text-center space-y-2 relative z-10">
-              <span className="font-sans text-xs font-bold text-[#B08A3E] uppercase tracking-[0.2em] block">ARTcrew ARMADA</span>
-              <h3 className="font-serif-display text-xl sm:text-2xl font-light text-[#F5F2EA] italic">"Craft. Community. Sustainability."</h3>
-              <div className="w-12 h-[1px] bg-[#B08A3E] mx-auto mt-4"></div>
+          <div className="lg:col-span-6 overflow-hidden border border-[#F5F2EA]/10 bg-[#1A1A1A] aspect-[16/10] relative group">
+            <img
+              src={storyImg(17)}
+              alt="ArtCrew ARMADA Community Impact"
+              loading="lazy"
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/80 via-[#111111]/20 to-transparent pointer-events-none" />
+            <div className="absolute bottom-5 left-6 right-6 space-y-1">
+              <span className="font-sans text-[10px] font-bold text-[#B08A3E] uppercase tracking-[0.25em] block">
+                ARTcrew ARMADA
+              </span>
+              <h3 className="font-serif-display text-xl sm:text-2xl font-light text-[#F5F2EA] italic">
+                &ldquo;Craft. Community. Sustainability.&rdquo;
+              </h3>
             </div>
-            <div className="absolute inset-0 bg-[#B08A3E]/5 pointer-events-none"></div>
           </div>
         </div>
       </div>
 
-      {/* 7. Vision: Craft & Art Awareness Center */}
+      {/* 7. Our Story Visual Archive (All 18 R2 Photos) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 md:py-20 border-b border-[#F5F2EA]/5">
+        <div className="space-y-3 mb-10 text-center max-w-2xl mx-auto">
+          <span className="font-sans text-xs font-bold tracking-[0.35em] uppercase text-[#B08A3E] block">
+            Visual Chronicle
+          </span>
+          <h2 className="font-serif-display font-light text-3xl md:text-4xl text-[#F5F2EA]">
+            {lang === "th"
+              ? "บันทึกภาพแห่งการเดินทางของ ArtCrew ARMADA"
+              : lang === "fr"
+              ? "Chronique Visuelle de l'Atelier"
+              : "Our Story in Frames"}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4">
+          {ARCHIVE_NUMS.map((num) => (
+            <button
+              key={num}
+              type="button"
+              onClick={() => setLightboxSrc(storyImg(num))}
+              className="group aspect-square overflow-hidden border border-[#F5F2EA]/10 hover:border-[#B08A3E]/60 bg-[#1A1A1A] transition-colors cursor-pointer"
+            >
+              <img
+                src={storyImg(num)}
+                alt={`ArtCrew ARMADA Story ${num}`}
+                loading="lazy"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 8. Vision: Craft & Art Awareness Center */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-14 md:py-20">
         <div className="space-y-3 mb-10 text-center">
           <span className="font-sans text-xs font-bold tracking-[0.3em] uppercase text-[#B08A3E] block">
@@ -435,6 +529,32 @@ export default function About() {
           </div>
         </div>
       </div>
+
+      {/* Lightbox Modal */}
+      {lightboxSrc && (
+        <div
+          className="fixed inset-0 z-50 bg-[#111111]/95 flex items-center justify-center p-6"
+          onClick={() => setLightboxSrc(null)}
+        >
+          <div
+            className="relative max-w-4xl w-full bg-[#161616] border border-[#B08A3E]/30 p-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxSrc(null)}
+              className="absolute top-4 right-4 z-10 px-3 py-1.5 bg-[#111111]/85 text-[#F5F2EA] hover:text-[#B08A3E] font-sans text-[10px] font-bold uppercase tracking-widest cursor-pointer"
+            >
+              ✕ {lang === "th" ? "ปิด" : lang === "fr" ? "Fermer" : "Close"}
+            </button>
+            <img
+              src={lightboxSrc}
+              alt="ArtCrew ARMADA Story"
+              className="w-full max-h-[82vh] object-contain"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

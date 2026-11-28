@@ -9,7 +9,7 @@ interface AtelierArtifactShowcaseProps {
 
 const COPY = {
   th: {
-    eyebrow: "3D Atelier Relic",
+    eyebrow: "02 / 3D ATELIER RELIC",
     title: "ประติมากรรมจำลองโลหะแห่งกาลเวลา",
     subtitle:
       "สำรวจงานหัตถศิลป์ 3 มิติแบบ Interactive หมุนชมมุมมอง 360° และทดลองเปลี่ยนผิวสัมผัสโลหะรีไซเคิล",
@@ -21,11 +21,11 @@ const COPY = {
     },
     autoRotate: "หมุนอัตโนมัติ",
     wireframe: "โครงสร้าง Wireframe",
-    hint: "ลากเพื่อหมุน • เลื่อนเมาส์เพื่อซูม",
+    hint: "ลากเพื่อหมุน 360° • เลื่อนเมาส์เพื่อซูม",
     loading: "กำลังเตรียมสตูดิโอ 3D...",
   },
   en: {
-    eyebrow: "3D Atelier Relic",
+    eyebrow: "02 / 3D ATELIER RELIC",
     title: "Interactive Horological & Maritime Relic",
     subtitle:
       "Inspect the procedural 3D sculpture in 360°. Orbit freely and switch between upcycled metallic finishes.",
@@ -37,11 +37,11 @@ const COPY = {
     },
     autoRotate: "Auto Rotate",
     wireframe: "Wireframe",
-    hint: "Drag to orbit • Scroll to zoom",
+    hint: "Drag to orbit 360° • Scroll to zoom",
     loading: "Initializing 3D Studio...",
   },
   fr: {
-    eyebrow: "Relique Atelier 3D",
+    eyebrow: "02 / RELIQUE ATELIER 3D",
     title: "Sculpture Horlogère & Maritime Interactive",
     subtitle:
       "Explorez la sculpture 3D à 360°. Faites pivoter librement et alternez entre les finitions métalliques recyclées.",
@@ -73,28 +73,28 @@ export function AtelierArtifactShowcase({
   const t = COPY[lang as keyof typeof COPY] ?? COPY.en;
 
   return (
-    <section className="max-w-6xl mx-auto px-6 py-20 border-b border-[#F5F2EA]/10">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+    <section className="max-w-7xl mx-auto px-6 md:px-12 py-24 md:py-32 border-b border-[#F5F2EA]/10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
         {/* Left: Editorial Copy & Controls */}
         <div className="lg:col-span-5 space-y-8">
-          <div className="space-y-4">
-            <span className="font-sans text-[10px] font-bold tracking-[0.35em] uppercase text-[#B08A3E]">
+          <div className="space-y-5">
+            <span className="inline-block font-sans text-[11px] font-bold tracking-[0.28em] uppercase text-[#B08A3E]">
               {t.eyebrow}
             </span>
-            <h2 className="font-serif-display text-3xl md:text-4xl text-[#F5F2EA] leading-tight">
+            <h2 className="font-serif-display text-3xl md:text-5xl text-[#F5F2EA] leading-[1.08] tracking-tight">
               {t.title}
             </h2>
-            <p className="font-sans text-sm text-[#AFAFA9] leading-relaxed">
+            <p className="font-sans text-[15px] text-[#AFAFA9] leading-relaxed">
               {t.subtitle}
             </p>
           </div>
 
           {/* Material Finish Selector */}
-          <div className="space-y-3">
-            <p className="font-sans text-[10px] font-bold tracking-[0.25em] uppercase text-[#AFAFA9]">
+          <div className="space-y-3 pt-2 border-t border-[#F5F2EA]/10">
+            <p className="font-sans text-[11px] font-bold tracking-[0.22em] uppercase text-[#AFAFA9]">
               {t.finishLabel}
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5">
               {(["bronze", "gold", "obsidian"] as const).map((key) => {
                 const active = finish === key;
                 return (
@@ -102,7 +102,7 @@ export function AtelierArtifactShowcase({
                     key={key}
                     type="button"
                     onClick={() => setFinish(key)}
-                    className={`px-4 py-2 text-xs font-sans tracking-wider uppercase border transition-all cursor-pointer ${
+                    className={`editorial-btn min-h-[44px] px-4 py-2 text-xs font-sans tracking-wider uppercase border cursor-pointer ${
                       active
                         ? "border-[#B08A3E] bg-[#B08A3E]/15 text-[#F5F2EA]"
                         : "border-[#F5F2EA]/15 text-[#AFAFA9] hover:border-[#F5F2EA]/40 hover:text-[#F5F2EA]"
@@ -116,13 +116,13 @@ export function AtelierArtifactShowcase({
           </div>
 
           {/* Scene Toggles */}
-          <div className="flex flex-wrap gap-3 pt-2">
+          <div className="flex flex-wrap gap-3">
             <button
               type="button"
               onClick={() => setAutoRotate((prev) => !prev)}
-              className={`px-4 py-2 text-xs font-sans tracking-wider uppercase border transition-all cursor-pointer ${
+              className={`editorial-btn min-h-[44px] px-4 py-2 text-xs font-sans tracking-wider uppercase border cursor-pointer ${
                 autoRotate
-                  ? "border-[#B08A3E]/70 text-[#B08A3E]"
+                  ? "border-[#B08A3E]/80 text-[#B08A3E]"
                   : "border-[#F5F2EA]/15 text-[#AFAFA9] hover:text-[#F5F2EA]"
               }`}
             >
@@ -132,20 +132,24 @@ export function AtelierArtifactShowcase({
             <button
               type="button"
               onClick={() => setWireframe((prev) => !prev)}
-              className={`px-4 py-2 text-xs font-sans tracking-wider uppercase border transition-all cursor-pointer ${
+              className={`editorial-btn min-h-[44px] px-4 py-2 text-xs font-sans tracking-wider uppercase border cursor-pointer ${
                 wireframe
-                  ? "border-[#B08A3E]/70 text-[#B08A3E]"
+                  ? "border-[#B08A3E]/80 text-[#B08A3E]"
                   : "border-[#F5F2EA]/15 text-[#AFAFA9] hover:text-[#F5F2EA]"
               }`}
             >
               {t.wireframe}: {wireframe ? "ON" : "OFF"}
             </button>
           </div>
+
+          <p className="font-sans text-xs tracking-[0.18em] uppercase text-[#AFAFA9]/70">
+            {t.hint}
+          </p>
         </div>
 
-        {/* Right: Interactive 3D Viewport */}
+        {/* Right: Pure 3D Viewport (no caption overlay) */}
         <div className="lg:col-span-7">
-          <div className="relative w-full h-[420px] md:h-[500px] bg-[#111111] border border-[#F5F2EA]/10 overflow-hidden">
+          <div className="relative w-full h-[440px] md:h-[540px] bg-[#111111] border border-[#F5F2EA]/10 overflow-hidden">
             {mounted ? (
               <Suspense
                 fallback={
@@ -165,12 +169,6 @@ export function AtelierArtifactShowcase({
                 {t.loading}
               </div>
             )}
-
-            {/* Subtle Corner Label */}
-            <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex items-center justify-between text-[10px] font-sans tracking-[0.2em] uppercase text-[#AFAFA9]/80">
-              <span>{t.hint}</span>
-              <span className="text-[#B08A3E]">WebGL • R3F</span>
-            </div>
           </div>
         </div>
       </div>

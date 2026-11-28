@@ -4,10 +4,13 @@ import { getTranslation } from "~/locales/dictionary";
 import { PageHero } from "~/components/ui/page-hero";
 
 const R2_BASE = "https://pub-fbe4c0b88b1c4967a575e56eb5f39ecf.r2.dev";
+const r2Material = (filename: string) =>
+  `${R2_BASE}/Material%20Story/${encodeURIComponent(filename)}`;
 
 interface MaterialStoryItem {
   id: number;
   img: string;
+  gallery: string[];
   step: string;
   labelTh: string;
   labelEn: string;
@@ -23,7 +26,12 @@ interface MaterialStoryItem {
 const MATERIAL_STORY: MaterialStoryItem[] = [
   {
     id: 1,
-    img: `${R2_BASE}/Material Story/Material Story1.png`,
+    img: r2Material("Material Story_Step 01 — Community Collection Network.3.jpg"),
+    gallery: [
+      r2Material("Material Story_Step 01 — Community Collection Network.3.jpg"),
+      r2Material("Material Story_Step 01 — Community Collection Network.4.jpg"),
+      r2Material("Material Story_Step 01 — Community Collection Network.9.jpg"),
+    ],
     step: "01",
     labelTh: "รวบรวมวัสดุ",
     labelEn: "Collection",
@@ -37,7 +45,13 @@ const MATERIAL_STORY: MaterialStoryItem[] = [
   },
   {
     id: 2,
-    img: `${R2_BASE}/Material Story/Material Story2.png`,
+    img: r2Material("Material Story_Step 02 — Sorting & Material Selection.1.jpg"),
+    gallery: [
+      r2Material("Material Story_Step 02 — Sorting & Material Selection.1.jpg"),
+      r2Material("Material Story_Step 02 — Sorting & Material Selection.2.jpg"),
+      r2Material("Material Story_Step 02 — Sorting & Material Selection.8.jpg"),
+      r2Material("Material Story_Step 02 — Sorting & Material Selection.10.jpg"),
+    ],
     step: "02",
     labelTh: "คัดแยกวัสดุ",
     labelEn: "Sorting",
@@ -51,7 +65,12 @@ const MATERIAL_STORY: MaterialStoryItem[] = [
   },
   {
     id: 3,
-    img: `${R2_BASE}/Material Story/Material Story3.png`,
+    img: r2Material("Material Story_Step 03 — Material Preparation.5.jpg"),
+    gallery: [
+      r2Material("Material Story_Step 03 — Material Preparation.5.jpg"),
+      r2Material("Material Story_Step 03 — Material Preparation.6.jpg"),
+      r2Material("Material Story_Step 03 — Material Preparation.7.jpg"),
+    ],
     step: "03",
     labelTh: "เตรียมวัตถุดิบ",
     labelEn: "Preparation",
@@ -59,13 +78,17 @@ const MATERIAL_STORY: MaterialStoryItem[] = [
     titleTh: "ทำความสะอาดและเตรียมผิว (Material Preparation)",
     titleEn: "Material Preparation & Sanitization",
     titleFr: "Préparation & Nettoyage",
-    descTh: "ทำความสะอาด ปรับแต่ง และเตรียมวัตถุดิบให้พร้อมสำหรับกระบวนการสร้างสรรค์ ด้วยมาตรฐานคุณภาพที่เคารพทั้งวัสดุและกระบวนการ",
-    descEn: "Deep cleaning, smoothing sharp edges, and conditioning upcycled materials to meet atelier luxury standards.",
-    descFr: "Nettoyage en profondeur, ébavurage et préparation des composants selon les normes de l'atelier.",
+    descTh: "การทำความสะอาดและเตรียมผิวของฝาดึงกระป๋องอลูมิเนียมที่คัดแยกสีและขนาดเรียบร้อยแล้ว เพื่อความเรียบเนียน ปลอดภัย ไร้คม และพร้อมเข้าสู่กระบวนการถักทอมาตรฐาน Eco-Luxury",
+    descEn: "Deep cleaning, color/size sorting, and smoothing the edges of aluminum pull-tabs so every component is snag-free and ready for Eco-Luxury handcrafting.",
+    descFr: "Nettoyage en profondeur, tri par couleur/taille et ébavurage des languettes d'aluminium selon les normes Éco-Luxe de l'atelier.",
   },
   {
     id: 4,
-    img: `${R2_BASE}/Material Story/Material Story4.png`,
+    img: r2Material("Step 04 - Craft & Creation.1.jpg"),
+    gallery: [
+      r2Material("Step 04 - Craft & Creation.1.jpg"),
+      r2Material("Step 04 - Craft & Creation.2.jpg"),
+    ],
     step: "04",
     labelTh: "งานฝีมือ",
     labelEn: "Craft & Assembly",
@@ -73,13 +96,19 @@ const MATERIAL_STORY: MaterialStoryItem[] = [
     titleTh: "รังสรรค์ด้วยงานฝีมือ (Craft & Creation)",
     titleEn: "Artisanal Craft & Transformation",
     titleFr: "Transformation Artisanale",
-    descTh: "ช่างฝีมือนำวัตถุดิบที่ผ่านการคัดเลือกมาออกแบบและสร้างสรรค์ผลงานหัตถกรรมมูลค่าเพิ่ม ภายใต้แนวคิด Eco-Luxury และ Circular Economy",
-    descEn: "Skilled artisans weave, connect, and transform prepared pull tabs into intricate wearable art under the Eco-Luxury ethos.",
-    descFr: "Des artisans qualifiés tissent et assemblent les languettes en pièces d'art contemporain éco-luxe.",
+    descTh: "การนำฝาดึงกระป๋องอลูมิเนียมมาดัด ประกอบ และถักทอด้วยเทคนิค Macramé ร่วมกับเชือก Cotton Wax ด้วยมืออย่างประณีตโดยช่างฝีมือ ภายใต้แนวคิด Eco-Luxury และ Circular Economy",
+    descEn: "Skilled artisans shape, assemble, and hand-knot prepared aluminum pull-tabs with durable Cotton Wax cord using intricate Macramé techniques.",
+    descFr: "Des artisans qualifiés assemblent et nouent les languettes d'aluminium avec du cordon Cotton Wax selon l'art du Macramé.",
   },
   {
     id: 5,
-    img: `${R2_BASE}/Material Story/Material Story5.png`,
+    img: r2Material("Step 05-Finished Product.1.jpg"),
+    gallery: [
+      r2Material("Step 05-Finished Product.1.jpg"),
+      r2Material("Step 05-Finished Product.2.jpg"),
+      r2Material("Step 05-Finished Product.3.jpg"),
+      r2Material("Step 05-Finished Product.4.jpg"),
+    ],
     step: "05",
     labelTh: "ผลิตภัณฑ์",
     labelEn: "Finished Masterpiece",
@@ -87,9 +116,9 @@ const MATERIAL_STORY: MaterialStoryItem[] = [
     titleTh: "ผลงานสำเร็จทรงคุณค่า (Finished Product)",
     titleEn: "Contemporary Heirloom Artifact",
     titleFr: "Artefact Contemporain",
-    descTh: "ผลลัพธ์คือชิ้นงานร่วมสมัยที่มีเรื่องราว คุณค่า และความหมาย จากวัสดุที่เคยถูกมองข้าม สู่ผลงานที่ผู้คนสัมผัสได้ถึงความงามและการเคารพโลก",
-    descEn: "Contemporary artifacts that carry meaningful narratives—giving once-discarded resources a refined, conscious second life.",
-    descFr: "Des créations contemporaines pleines de sens, offrant une seconde vie luxueuse et durable aux matériaux.",
+    descTh: "ผลงานสำเร็จที่ผสานความเงางามของอลูมิเนียมเข้ากับงานถักเชือก Cotton Wax สีดำอย่างลงตัว ออกมาเป็นกระเป๋าถือที่มีเอกลักษณ์ แข็งแรง ทนทาน สามารถโดนน้ำได้ และใช้งานได้จริงในทุกวัน",
+    descEn: "Finished handbags uniting the metallic luster of aluminum with water-resistant Cotton Wax Macramé—resulting in durable, one-of-a-kind everyday wearable art.",
+    descFr: "Des sacs finis alliant l'éclat de l'aluminium au macramé en Cotton Wax résistant à l'eau : des pièces uniques, durables et fonctionnelles.",
   },
 ];
 
@@ -99,6 +128,12 @@ export default function Upcycling() {
   const t = getTranslation(lang);
   const s = (t.home as any).sections?.upcycling || {};
   const [lightbox, setLightbox] = useState<MaterialStoryItem | null>(null);
+  const [activeImgIdx, setActiveImgIdx] = useState(0);
+
+  const openLightbox = (item: MaterialStoryItem) => {
+    setLightbox(item);
+    setActiveImgIdx(0);
+  };
 
   const getLabel = (item: MaterialStoryItem) => (lang === "th" ? item.labelTh : lang === "fr" ? item.labelFr : item.labelEn);
   const getTitle = (item: MaterialStoryItem) => (lang === "th" ? item.titleTh : lang === "fr" ? item.titleFr : item.titleEn);
@@ -190,7 +225,7 @@ export default function Upcycling() {
             {MATERIAL_STORY.slice(0, 2).map((item) => (
               <div
                 key={item.id}
-                onClick={() => setLightbox(item)}
+                onClick={() => openLightbox(item)}
                 className="group relative overflow-hidden border border-[#F5F2EA]/10 hover:border-[#B08A3E]/60 transition-all duration-300 cursor-pointer"
               >
                 <div className="aspect-[4/3] overflow-hidden bg-[#131313]">
@@ -219,7 +254,7 @@ export default function Upcycling() {
             {MATERIAL_STORY.slice(2).map((item) => (
               <div
                 key={item.id}
-                onClick={() => setLightbox(item)}
+                onClick={() => openLightbox(item)}
                 className="group relative overflow-hidden border border-[#F5F2EA]/10 hover:border-[#B08A3E]/60 transition-all duration-300 cursor-pointer"
               >
                 <div className="aspect-square overflow-hidden bg-[#131313]">
@@ -247,15 +282,58 @@ export default function Upcycling() {
           <div className="border border-[#B08A3E]/20 p-8 text-center bg-[#1A1A1A]">
             <p className="font-serif-display text-lg md:text-2xl text-[#F5F2EA] italic">
               {lang === "th"
-                ? "“จากวัสดุเหลือใช้สู่งานหัตถศิลป์ล้ำค่า — ทุกชิ้นงานบอกเล่าเรื่องราวในอดีตที่ได้รับการชุบชีวิตใหม่อย่างงดงาม”"
+                ? "“รังสรรค์ด้วยเทคนิคการถัก Macramé อันประณีต ผสานฝาดึงกระป๋องอลูมิเนียมอัปไซเคิลเข้ากับเชือก Cotton Wax คุณภาพสูง ที่มีความแข็งแรง ทนทาน และสามารถโดนน้ำได้ มอบความงามสไตล์ Eco-Luxury ที่ใช้งานได้จริงในทุกวัน”"
                 : lang === "fr"
-                ? "« Du déchet à l'émerveillement — Chaque création porte la mémoire de son passé réinventé. »"
-                : "“From Waste to Wonder — Every piece carries the story of its past, reborn into something beautiful.”"}
+                ? "« Façonné selon l'art du Macramé, associant languettes d'aluminium recyclées et cordon Cotton Wax résistant à l'eau : une élégance Éco-Luxe durable au quotidien. »"
+                : "“Crafted with intricate Macramé knotting, uniting upcycled aluminum pull-tabs with high-grade water-resistant Cotton Wax cord for everyday Eco-Luxury durability.”"}
             </p>
             <div className="w-12 h-[1px] bg-[#B08A3E] mx-auto mt-6" />
             <p className="font-sans text-[10px] text-[#AFAFA9]/60 uppercase tracking-widest mt-4">
               ARTCREW ARMADA — Circular Economy & Conscious Craft
             </p>
+          </div>
+
+          {/* Craft Techniques & Core Materials (Macramé & Cotton Wax) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+            <div className="border border-[#F5F2EA]/10 bg-[#1A1A1A] p-8 space-y-3">
+              <span className="font-sans text-[10px] font-bold tracking-[0.3em] uppercase text-[#B08A3E] block">
+                01 / TECHNIQUE
+              </span>
+              <h3 className="font-serif-display text-2xl text-[#F5F2EA]">
+                {lang === "th"
+                  ? "การถัก Macramé (มาคราเม่)"
+                  : lang === "fr"
+                  ? "Art du Macramé"
+                  : "Handcrafted Macramé"}
+              </h3>
+              <p className="font-sans text-xs sm:text-sm text-[#AFAFA9] leading-relaxed">
+                {lang === "th"
+                  ? "ใช้ศิลปะการผูกปมเชือกด้วยมือที่อาศัยความละเอียดประณีต ผสานเข้ากับวัสดุอัปไซเคิลอย่างฝาดึงกระป๋องอลูมิเนียมที่ผ่านการคัดแยกและทำความสะอาดอย่างดี เพื่อขึ้นรูปเป็นกระเป๋าและศิลปะวัตถุร่วมสมัยภายใต้แนวคิด Eco-Luxury"
+                  : lang === "fr"
+                  ? "Nouage artisanal de précision associant l'art du macramé aux languettes d'aluminium recyclées, triées et polies pour sculpter des sacs Éco-Luxe."
+                  : "Precision hand-knotting artistry uniting traditional macramé with carefully sorted and sanitized aluminum pull-tabs to sculpt contemporary Eco-Luxury bags."}
+              </p>
+            </div>
+
+            <div className="border border-[#F5F2EA]/10 bg-[#1A1A1A] p-8 space-y-3">
+              <span className="font-sans text-[10px] font-bold tracking-[0.3em] uppercase text-[#B08A3E] block">
+                02 / MATERIAL
+              </span>
+              <h3 className="font-serif-display text-2xl text-[#F5F2EA]">
+                {lang === "th"
+                  ? "เชือก Cotton Wax (คอตตอนเคลือบแวกซ์)"
+                  : lang === "fr"
+                  ? "Cordon Cotton Wax"
+                  : "Water-Resistant Cotton Wax Cord"}
+              </h3>
+              <p className="font-sans text-xs sm:text-sm text-[#AFAFA9] leading-relaxed">
+                {lang === "th"
+                  ? "เชือกคุณภาพสูงที่มีความทนทาน แข็งแรง สามารถโดนน้ำได้ ช่วยเสริมโครงสร้างของชิ้นงานให้คงรูปสวยงามและใช้งานได้จริงในชีวิตประจำวัน"
+                  : lang === "fr"
+                  ? "Cordon coton ciré haute résistance et hydrofuge, garantissant tenue structurelle, durabilité et usage quotidien."
+                  : "High-tensile, water-resistant waxed cotton cord engineered to reinforce structural form and deliver lasting everyday functionality."}
+              </p>
+            </div>
           </div>
 
         </div>
@@ -278,10 +356,32 @@ export default function Upcycling() {
               ✕ {lang === "th" ? "ปิด" : lang === "fr" ? "Fermer" : "Close"}
             </button>
             <img
-              src={lightbox.img}
+              src={lightbox.gallery[activeImgIdx] || lightbox.img}
               alt={getTitle(lightbox)}
-              className="w-full object-contain max-h-[65vh]"
+              className="w-full object-contain max-h-[60vh] bg-[#111111]"
             />
+            {lightbox.gallery.length > 1 && (
+              <div className="flex items-center gap-2 px-8 pt-4 overflow-x-auto">
+                {lightbox.gallery.map((gUrl, idx) => (
+                  <button
+                    key={gUrl}
+                    type="button"
+                    onClick={() => setActiveImgIdx(idx)}
+                    className={`w-16 h-16 shrink-0 overflow-hidden border transition-all cursor-pointer ${
+                      activeImgIdx === idx
+                        ? "border-[#B08A3E] opacity-100"
+                        : "border-[#F5F2EA]/15 opacity-55 hover:opacity-90"
+                    }`}
+                  >
+                    <img
+                      src={gUrl}
+                      alt={`${getTitle(lightbox)} ${idx + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="p-8 space-y-2">
               <span className="font-sans text-[9px] font-bold text-[#B08A3E] uppercase tracking-widest block">
                 Step {lightbox.step} — {getLabel(lightbox)}

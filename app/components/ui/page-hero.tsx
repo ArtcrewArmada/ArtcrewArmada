@@ -12,7 +12,7 @@ interface PageHeroProps {
 
 export function PageHero({ badge, title, desc, tagline }: PageHeroProps) {
   return (
-    <section className="relative pt-[62px] overflow-hidden">
+    <section className="relative pt-[96px] overflow-hidden">
       {/* Subtle dot grid background */}
       <div className="absolute inset-0 opacity-[0.025] pointer-events-none bg-[radial-gradient(#F5F2EA_1px,transparent_1px)] [background-size:28px_28px]" />
       {/* Bottom fade */}

@@ -3,14 +3,53 @@ import { useParams, Link } from "react-router";
 import { getTranslation } from "~/locales/dictionary";
 import { PageHero } from "~/components/ui/page-hero";
 
+const R2_JOURNAL = "https://pub-fbe4c0b88b1c4967a575e56eb5f39ecf.r2.dev/Journal";
+
+const ROYAL_FEATURE = {
+  th: {
+    label: "ROYAL GRACE & INSPIRATION",
+    headline: "พระมหากรุณาธิคุณและแรงบันดาลใจอันหาที่สุดมิได้",
+    p1: "นับเป็นพระมหากรุณาธิคุณและความภาคภูมิใจสูงสุดของ ArtcrewArmada ที่ สมเด็จพระเจ้าลูกเธอ เจ้าฟ้าสิริวัณณวรี นารีรัตนราชกัญญา เสด็จทอดพระเนตรบูธแสดงผลงานของเรา และทรงให้ความสนพระทัยในงานหัตถศิลป์ร่วมสมัยจากวัสดุอัปไซเคิล (Upcycled Pull-Tab Art & Craft) รวมถึงแนวคิดการพัฒนาผลิตภัณฑ์ที่ผสานภูมิปัญญางานฝีมือเข้ากับการออกแบบอย่างยั่งยืน",
+    p2: "พระอัจฉริยภาพและสายพระเนตรอันยาวไกลในการส่งเสริมงานหัตถศิลป์ไทยและแนวคิด Circular Economy เป็นดั่งพลังใจสำคัญที่ผลักดันให้เรามุ่งมั่นสร้างสรรค์ผลงานที่มีคุณค่า ควบคู่ไปกับการพัฒนาชุมชนและรักษ์สิ่งแวดล้อมสืบไป",
+    caption:
+      "สมเด็จพระเจ้าลูกเธอ เจ้าฟ้าสิริวัณณวรี นารีรัตนราชกัญญา ทรงให้ความสนพระทัยและทอดพระเนตรผลงานหัตถศิลป์อัปไซเคิล ณ บูธ ArtcrewArmada",
+  },
+  en: {
+    label: "ROYAL GRACE & RECOGNITION",
+    headline: "An Unforgettable Honor & Royal Inspiration",
+    p1: "It is a profound honor and a milestone of immense pride for ArtcrewArmada to have welcomed Her Royal Highness Princess Sirivannavari Nariratana Rajakanya to our exhibition booth. Her Royal Highness graciously took a keen interest in our contemporary upcycled pull-tab craftsmanship and our sustainable design philosophy.",
+    p2: "Her Royal Highness’s visionary dedication to elevating Thai craftsmanship and championing the Circular Economy serves as an enduring inspiration—empowering our atelier to continue transforming overlooked materials into meaningful wearable art while uplifting local communities.",
+    caption:
+      "Her Royal Highness Princess Sirivannavari Nariratana Rajakanya viewing the upcycled handcrafted collections at the ArtcrewArmada booth.",
+  },
+  fr: {
+    label: "GRÂCE ROYALE & INSPIRATION",
+    headline: "Un Honneur Inoubliable et une Source d'Inspiration Royale",
+    p1: "C’est avec une profonde gratitude et une immense fierté que la maison ArtcrewArmada a eu l’honneur d’accueillir Son Altesse Royale la Princesse Sirivannavari Nariratana Rajakanya sur son stand d'exposition. Son Altesse Royale a porté un vif intérêt à nos créations artisanales contemporaines réalisées à partir de languettes d'aluminium recyclées (Upcycling) ainsi qu'à notre démarche de création durable.",
+    p2: "La vision éclairée de Son Altesse Royale en faveur du savoir-faire artisanal thaïlandais et de l'économie circulaire demeure une source d'inspiration précieuse, guidant notre atelier dans sa mission de transformer la matière en sens tout en soutenant les communautés locales.",
+    caption:
+      "Son Altesse Royale la Princesse Sirivannavari Nariratana Rajakanya découvrant les créations artisanales surcyclées sur le stand ArtcrewArmada.",
+  },
+} as const;
+
+const ROYAL_PHOTOS = [
+  { src: `${R2_JOURNAL}/royal-grace-3.jpg`, alt: "HRH Princess Sirivannavari inspecting ArtcrewArmada gold pull-tab collection" },
+  { src: `${R2_JOURNAL}/royal-grace-1.jpg`, alt: "HRH Princess Sirivannavari conversing with ArtcrewArmada at the booth" },
+  { src: `${R2_JOURNAL}/royal-grace-2.jpg`, alt: "HRH Princess Sirivannavari viewing handcrafted upcycled bags" },
+  { src: `${R2_JOURNAL}/royal-grace-4.jpg`, alt: "Royal visit at the ArtcrewArmada exhibition booth" },
+  { src: `${R2_JOURNAL}/royal-grace-5.jpg`, alt: "ArtcrewArmada exhibition booth during the royal visit" },
+];
+
 export default function Journal() {
   const params = useParams();
   const lang = params.lang || "th";
   const t = getTranslation(lang);
   const s = (t.home as any).sections?.journal || {};
+  const royal = ROYAL_FEATURE[lang as keyof typeof ROYAL_FEATURE] ?? ROYAL_FEATURE.en;
 
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [lightboxImg, setLightboxImg] = useState<string | null>(null);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,8 +112,70 @@ export default function Journal() {
         }
       />
 
-      {/* 2. Coming Soon Showcase */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 md:py-20 space-y-12 md:space-y-16">
+      {/* 2. Featured Milestone: Royal Grace & Inspiration */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-14 md:pt-20 pb-8">
+        <article className="border border-[#B08A3E]/35 bg-[#161616] p-6 sm:p-10 md:p-14 space-y-10">
+          {/* Editorial Header */}
+          <div className="space-y-4 max-w-3xl">
+            <span className="inline-block font-sans text-[10px] sm:text-xs font-bold tracking-[0.28em] uppercase text-[#B08A3E]">
+              {royal.label}
+            </span>
+            <h2 className="font-serif-display text-2xl sm:text-4xl md:text-5xl text-[#F5F2EA] font-light leading-tight">
+              {royal.headline}
+            </h2>
+          </div>
+
+          {/* Lead Featured Photo */}
+          <figure className="space-y-3">
+            <button
+              type="button"
+              onClick={() => setLightboxImg(ROYAL_PHOTOS[0].src)}
+              className="group block w-full aspect-[16/10] overflow-hidden border border-[#B08A3E]/25 bg-[#111111] cursor-pointer"
+            >
+              <img
+                src={ROYAL_PHOTOS[0].src}
+                alt={ROYAL_PHOTOS[0].alt}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+              />
+            </button>
+            <figcaption className="font-sans text-xs italic text-[#AFAFA9] leading-relaxed">
+              {royal.caption}
+            </figcaption>
+          </figure>
+
+          {/* Editorial Body Copy */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 pt-2 border-t border-[#F5F2EA]/10">
+            <p className="font-sans text-sm md:text-[15px] text-[#F5F2EA]/90 leading-relaxed">
+              {royal.p1}
+            </p>
+            <p className="font-sans text-sm md:text-[15px] text-[#AFAFA9] leading-relaxed">
+              {royal.p2}
+            </p>
+          </div>
+
+          {/* 4-Photo Supporting Editorial Gallery */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 pt-2">
+            {ROYAL_PHOTOS.slice(1).map((photo) => (
+              <button
+                key={photo.src}
+                type="button"
+                onClick={() => setLightboxImg(photo.src)}
+                className="group aspect-[4/3] overflow-hidden border border-[#F5F2EA]/15 hover:border-[#B08A3E]/60 bg-[#111111] transition-colors cursor-pointer"
+              >
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  loading="lazy"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                />
+              </button>
+            ))}
+          </div>
+        </article>
+      </section>
+
+      {/* 3. Coming Soon Showcase */}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 md:py-16 space-y-12 md:space-y-16">
         <div className="border border-[#B08A3E]/30 bg-[#161616] p-6 sm:p-10 md:p-16 text-center space-y-6 md:space-y-8 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-48 h-48 bg-[#B08A3E]/5 rounded-full blur-3xl"></div>
 
@@ -189,6 +290,32 @@ export default function Journal() {
           </Link>
         </div>
       </div>
+
+      {/* Photo Lightbox */}
+      {lightboxImg && (
+        <div
+          className="fixed inset-0 z-50 bg-[#111111]/95 flex items-center justify-center p-6"
+          onClick={() => setLightboxImg(null)}
+        >
+          <div
+            className="relative max-w-4xl w-full bg-[#161616] border border-[#B08A3E]/30 p-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxImg(null)}
+              className="absolute top-4 right-4 z-10 px-3 py-1.5 bg-[#111111]/85 text-[#F5F2EA] hover:text-[#B08A3E] font-sans text-[10px] font-bold uppercase tracking-widest cursor-pointer"
+            >
+              ✕ {lang === "th" ? "ปิด" : lang === "fr" ? "Fermer" : "Close"}
+            </button>
+            <img
+              src={lightboxImg}
+              alt={royal.headline}
+              className="w-full max-h-[80vh] object-contain"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
