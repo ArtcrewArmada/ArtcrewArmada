@@ -1,10 +1,38 @@
 export const R2_PRODUCTS = "https://pub-fbe4c0b88b1c4967a575e56eb5f39ecf.r2.dev/Products";
+export const R2_FRANCE_PRODUCTS =
+  "https://pub-fbe4c0b88b1c4967a575e56eb5f39ecf.r2.dev/Journal/8.%E0%B8%9D%E0%B8%A3%E0%B8%B1%E0%B9%88%E0%B8%87%E0%B9%80%E0%B8%A8%E0%B8%AA%20Armada_France";
 export const LINE_OA_HANDLE = "@artcrewarmada";
+export const LINE_DIRECT_URL = "https://lin.ee/BIQsjjy";
+export const CATALOG_STORAGE_KEY = "armada_product_catalog_v6";
 
-export interface ProductSwatch {
+export type CategoryCode = "BAG" | "DEC" | "JWL" | "ACC";
+export type TechniqueCode = "PT" | "MW" | "PM" | "MM" | "CW" | "BD" | "CT";
+
+export const CATEGORY_OPTIONS: {
+  code: CategoryCode;
+  labelTh: string;
+  labelEn: string;
+  shopCategory: "upcycling" | "jewelry" | "fiber";
+}[] = [
+  { code: "BAG", labelTh: "กระเป๋า (BAG)", labelEn: "Bags (BAG)", shopCategory: "upcycling" },
+  { code: "JWL", labelTh: "เครื่องประดับ (JWL)", labelEn: "Jewelry (JWL)", shopCategory: "jewelry" },
+  { code: "DEC", labelTh: "ของตกแต่ง (DEC)", labelEn: "Decor (DEC)", shopCategory: "fiber" },
+  { code: "ACC", labelTh: "แอคเซสซอรี่ (ACC)", labelEn: "Accessories (ACC)", shopCategory: "upcycling" },
+];
+
+export const TECHNIQUE_OPTIONS: {
+  code: TechniqueCode;
   name: string;
-  hex: string;
-}
+  descTh: string;
+}[] = [
+  { code: "PT", name: "Pull-Tab Upcycling", descTh: "ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล" },
+  { code: "MW", name: "Macramé (Cotton Wax)", descTh: "ถักมาคราเม่เชือก Cotton Wax" },
+  { code: "PM", name: "Primitive Macramé", descTh: "มาคราเม่และเส้นใยธรรมชาติ" },
+  { code: "MM", name: "Micro-Macramé", descTh: "ไมโครมาคราเม่ละเอียด" },
+  { code: "CW", name: "Chainmaille & Wire", descTh: "ห่วงถักโลหะและดัดลวด" },
+  { code: "BD", name: "Bead Weaving", descTh: "ทอลูกปัดและดัดลวด" },
+  { code: "CT", name: "Chromatic Thread", descTh: "งานทอเส้นใยและสีสัน" },
+];
 
 export interface ProductReview {
   author: string;
@@ -19,7 +47,11 @@ export interface ProductReview {
 export interface ShopProduct {
   id: number;
   title: string;
-  priceTHB: number;
+  productCode: string;
+  sku: string;
+  categoryCode: CategoryCode;
+  techniqueCode: TechniqueCode;
+  priceTHB?: number | null;
   category: "upcycling" | "jewelry" | "fiber";
   badge?: "1 OF 1" | "BEST SELLER" | "LIMITED" | "SOLD OUT";
   inStock: boolean;
@@ -32,283 +64,231 @@ export interface ShopProduct {
   summaryEn: string;
   summaryFr: string;
   images: string[];
-  swatches: ProductSwatch[];
   specsTh: string[];
   specsEn: string[];
   specsFr: string[];
 }
 
-const DEFAULT_SWATCHES: Record<ShopProduct["category"], ProductSwatch[]> = {
-  upcycling: [
-    { name: "Obsidian Silver", hex: "#1F1F22" },
-    { name: "Raw Aluminum", hex: "#B8B8B4" },
-    { name: "Maritime Bronze", hex: "#B08A3E" },
-    { name: "Charcoal Cord", hex: "#353534" },
-  ],
-  jewelry: [
-    { name: "Aged Bronze", hex: "#B08A3E" },
-    { name: "Sterling Silver", hex: "#C8C8C4" },
-    { name: "Oxidized Steel", hex: "#2A2A2D" },
-  ],
-  fiber: [
-    { name: "Midnight Black", hex: "#18181A" },
-    { name: "Warm Parchment", hex: "#D6CFC2" },
-    { name: "Earth Ochre", hex: "#9E7B3B" },
-  ],
-};
+function pad3(n: number): string {
+  return String(n).padStart(3, "0");
+}
+
+function deriveCodes(
+  id: number,
+  category: ShopProduct["category"]
+): {
+  categoryCode: CategoryCode;
+  techniqueCode: TechniqueCode;
+  productCode: string;
+  sku: string;
+} {
+  const categoryCode: CategoryCode =
+    category === "upcycling" ? "BAG" : category === "jewelry" ? "JWL" : "DEC";
+  const techniqueCode: TechniqueCode =
+    category === "upcycling" ? "PT" : category === "jewelry" ? "CW" : "MW";
+  const productCode = `ARM-${categoryCode}-${pad3(id)}`;
+  const sku = `${productCode}-${techniqueCode}`;
+  return { categoryCode, techniqueCode, productCode, sku };
+}
 
 export const SHOP_PRODUCTS: ShopProduct[] = [
   {
+    id: 105,
+    title: "ARMADA Paris Noir Tote",
+    ...deriveCodes(105, "upcycling"),
+    priceTHB: null,
+    category: "upcycling",
+    badge: "1 OF 1",
+    inStock: true,
+    rating: 5.0,
+    reviewCount: 8,
+    materialTh: "กระเป๋า / ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล × Cotton Wax",
+    materialEn: "Bag / Upcycled Aluminum Pull-Tab × Cotton Wax",
+    materialFr: "Sac / Languettes d'Aluminium Recyclées × Cotton Wax",
+    summaryTh:
+      "กระเป๋าทรงโท้ทสีดำคลาสสิก ถักทอมือจากฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิลผสานเชือก Cotton Wax พร้อมสายสะพายถักคู่และเหรียญตรา ARMADA",
+    summaryEn:
+      "Classic black tote hand-woven from upcycled aluminum pull-tabs and water-resistant Cotton Wax cord with braided handles and signature ARMADA medallion.",
+    summaryFr:
+      "Cabas noir classique tissé à la main en languettes d'aluminium recyclées et cordon Cotton Wax résistant à l'eau.",
+    images: ["/images/products/armada-paris-noir-tote.jpg"],
+    specsTh: [
+      "วัสดุหลัก: ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล + เชือก Cotton Wax สีดำ",
+      "ทนทาน แข็งแรง สามารถโดนน้ำได้",
+      "งานทำมือ 100% ในประเทศไทย (1 of 1)",
+      "สอบถามรายละเอียดและสั่งซื้อผ่าน LINE",
+    ],
+    specsEn: [
+      "Material: Upcycled aluminum pull-tabs + Black Cotton Wax cord",
+      "Water-resistant and durable for everyday use",
+      "100% Handmade in Thailand (1 of 1)",
+      "Order or inquire via LINE",
+    ],
+    specsFr: [
+      "Matière : Languettes d'aluminium recyclées + cordon Cotton Wax noir",
+      "Résistant à l'eau et durable",
+      "100% Fait main en Thaïlande (1 sur 1)",
+      "Commande via LINE",
+    ],
+  },
+  {
+    id: 106,
+    title: "ARMADA Gallery Noir Hobo",
+    ...deriveCodes(106, "upcycling"),
+    priceTHB: null,
+    category: "upcycling",
+    badge: "LIMITED",
+    inStock: true,
+    rating: 5.0,
+    reviewCount: 10,
+    materialTh: "กระเป๋า / ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล × Cotton Wax",
+    materialEn: "Bag / Upcycled Aluminum Pull-Tab × Cotton Wax",
+    materialFr: "Sac / Languettes d'Aluminium Recyclées × Cotton Wax",
+    summaryTh:
+      "กระเป๋าทรงโฮโบโค้งรับสรีระ ถักทอมือจากฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิลผสานเชือก Cotton Wax สีดำ พร้อมสายโซ่ถัก พู่ห้อย และเหรียญตรา ARMADA",
+    summaryEn:
+      "Sculptural black crescent hobo bag hand-woven from upcycled aluminum pull-tabs and Cotton Wax cord, accented with chain hardware and a hand-knotted tassel.",
+    summaryFr:
+      "Sac hobo sculptural noir façonné à la main en languettes recyclées et cordon Cotton Wax, avec chaîne et pompon noué.",
+    images: ["/images/products/armada-gallery-noir-hobo.jpg"],
+    specsTh: [
+      "วัสดุหลัก: ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล + เชือก Cotton Wax สีดำ + อะไหล่โซ่โลหะ",
+      "ทนทาน แข็งแรง สามารถโดนน้ำได้",
+      "งานทำมือ 100% ในประเทศไทย",
+      "สอบถามรายละเอียดและสั่งซื้อผ่าน LINE",
+    ],
+    specsEn: [
+      "Material: Upcycled aluminum pull-tabs + Black Cotton Wax cord + chain hardware",
+      "Water-resistant and durable for everyday use",
+      "100% Handmade in Thailand",
+      "Order or inquire via LINE",
+    ],
+    specsFr: [
+      "Matière : Languettes recyclées + cordon Cotton Wax noir + chaîne",
+      "Résistant à l'eau et durable",
+      "100% Fait main en Thaïlande",
+      "Commande via LINE",
+    ],
+  },
+  ...([
+    [104, "ARMADA Paris Edition No.04", "Armada_France_9.jpg", "1 OF 1"],
+  ] as const).map(([id, title, imgFile, badge]) => ({
+    id,
+    title,
+    productCode: `ARM-BAG-${id}`,
+    sku: `ARM-BAG-${id}-PT`,
+    categoryCode: "BAG" as const,
+    techniqueCode: "PT" as const,
+    priceTHB: null,
+    category: "upcycling" as const,
+    badge,
+    inStock: true,
+    rating: 5.0,
+    reviewCount: 12,
+    materialTh: "กระเป๋า / Paris Special Edition (Pull-Tab × Cotton Wax)",
+    materialEn: "Bag / Paris Special Edition (Pull-Tab × Cotton Wax)",
+    materialFr: "Sac / Édition Spéciale Paris (Languettes × Cotton Wax)",
+    summaryTh:
+      "รุ่นพิเศษที่นำไปเผยแพร่ ณ กรุงปารีส ประเทศฝรั่งเศส รังสรรค์จากฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิลผสานเชือก Cotton Wax ทนทาน โดนน้ำได้",
+    summaryEn:
+      "Special Paris showcase edition handcrafted from upcycled aluminum pull-tabs and water-resistant Cotton Wax macramé.",
+    summaryFr:
+      "Édition spéciale présentée à Paris, façonnée en languettes d'aluminium recyclées et cordon Cotton Wax résistant à l'eau.",
+    images: [
+      `${R2_FRANCE_PRODUCTS}/${imgFile}`,
+      `${R2_FRANCE_PRODUCTS}/Armada_France_1.jpg`,
+      `${R2_FRANCE_PRODUCTS}/Armada_France_10.jpg`,
+      `${R2_FRANCE_PRODUCTS}/Armada_France_12.jpg`,
+      `${R2_FRANCE_PRODUCTS}/Armada_France_9.jpg`,
+    ],
+    specsTh: [
+      "รุ่นพิเศษคอลเลกชันปารีส (101–199 Special Edition)",
+      "วัสดุหลัก: ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล + เชือก Cotton Wax",
+      "ทนทาน แข็งแรง สามารถโดนน้ำได้",
+      "สอบถามรายละเอียดและสั่งซื้อผ่าน LINE",
+    ],
+    specsEn: [
+      "Paris Showcase Special Edition (101–199 Series)",
+      "Material: Upcycled aluminum pull-tabs + Cotton Wax cord",
+      "Water-resistant and durable for everyday use",
+      "Order or customize via LINE",
+    ],
+    specsFr: [
+      "Édition Spéciale Paris (Série 101–199)",
+      "Matière : Languettes recyclées + cordon Cotton Wax",
+      "Résistant à l'eau et durable",
+      "Commande via LINE",
+    ],
+  })),
+  {
     id: 1,
     title: "ARMADA No.01 — Pull-Tab Statement Bag",
-    priceTHB: 4750,
+    ...deriveCodes(1, "upcycling"),
+    priceTHB: null,
     category: "upcycling",
     badge: "BEST SELLER",
     inStock: true,
     rating: 5.0,
     reviewCount: 22,
-    materialTh: "ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล",
-    materialEn: "Upcycled Aluminum Pull-tab",
-    materialFr: "Languettes d'Aluminium Recyclées",
+    materialTh: "กระเป๋า / ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล",
+    materialEn: "Bag / Upcycled Aluminum Pull-tab",
+    materialFr: "Sac / Languettes d'Aluminium Recyclées",
     summaryTh:
-      "กระเป๋าสะพายถักทอด้วยมือจากฝาดึงกระป๋องอะลูมิเนียมรีไซเคิลกว่า 700+ ชิ้น ขัดเงาไร้คมทุกจุด ผสานเชือกมาคราเม่และสายโซ่ถัก",
+      "กระเป๋าสะพายถักทอด้วยมือจากฝาดึงกระป๋องอะลูมิเนียมรีไซเคิลกว่า 700+ ชิ้น ขัดเงาไร้คมทุกจุด ผสานเชือก Cotton Wax ทนทาน โดนน้ำได้",
     summaryEn:
-      "Hand-woven from 700+ post-consumer aluminum pull-tabs. Smooth, snag-free finish paired with artisanal macramé fringe and chain strap.",
+      "Hand-woven from 700+ post-consumer aluminum pull-tabs. Smooth, snag-free finish paired with water-resistant Cotton Wax macramé.",
     summaryFr:
-      "Tissé à la main à partir de plus de 700 languettes d'aluminium recyclées, finition lisse et franges en macramé.",
+      "Tissé à la main à partir de plus de 700 languettes d'aluminium recyclées, finition lisse et macramé Cotton Wax.",
     images: [
       `${R2_PRODUCTS}/armada1.jpg`,
       `${R2_PRODUCTS}/armada-hero-bag.jpg`,
       `${R2_PRODUCTS}/armada-paris-hero.jpg`,
       `${R2_PRODUCTS}/armada4.jpg`,
     ],
-    swatches: DEFAULT_SWATCHES.upcycling,
     specsTh: [
-      "วัสดุหลัก: ฝาดึงกระป๋องอะลูมิเนียมคัดเกรด 700+ ชิ้น",
+      "วัสดุหลัก: ฝาดึงกระป๋องอะลูมิเนียมคัดเกรด 700+ ชิ้น + เชือก Cotton Wax",
       "ขนาดโดยประมาณ: กว้าง 26 ซม. × สูง 18 ซม. × ลึก 8 ซม.",
       "ระยะเวลาผลิต: งานทำมือ 12+ ชั่วโมงต่อใบ",
-      "ซับในผ้าทอมือพร้อมกระเป๋าช่องย่อยด้านใน",
+      "ทนทาน แข็งแรง สามารถโดนน้ำได้",
     ],
     specsEn: [
-      "Material: 700+ hand-collected & polished aluminum pull-tabs",
+      "Material: 700+ hand-collected aluminum pull-tabs + Cotton Wax cord",
       "Dimensions: 26 cm W × 18 cm H × 8 cm D",
       "Craft Time: 12+ hours of intensive hand-weaving",
-      "Lined interior with secure pocket and clasp closure",
+      "Water-resistant and durable for daily wear",
     ],
     specsFr: [
-      "Matière : 700+ languettes d'aluminium polies à la main",
+      "Matière : 700+ languettes d'aluminium + cordon Cotton Wax",
       "Dimensions : 26 cm L × 18 cm H × 8 cm P",
       "Temps de confection : 12+ heures de travail artisanal",
-      "Doublure intérieure avec poche sécurisée",
+      "Résistant à l'eau et durable",
     ],
   },
-  {
-    id: 2,
-    title: "ARMADA No.02 — Chainmaille Relic",
-    priceTHB: 4520,
-    category: "jewelry",
-    badge: "1 OF 1",
-    inStock: true,
-    rating: 5.0,
-    reviewCount: 14,
-    materialTh: "งานห่วงถักโลหะและศิลปะร่วมสมัย",
-    materialEn: "Chainmaille & Metal Art",
-    materialFr: "Cotte de Mailles & Art Métallique",
-    summaryTh:
-      "เครื่องประดับห่วงถักโลหะแรงบันดาลใจจากเกราะโบราณ ผสานเทคนิคการขึ้นรูปด้วยมือชิ้นต่อชิ้น",
-    summaryEn:
-      "Contemporary chainmaille wearable sculpture forged ring by ring using heritage metalwork techniques.",
-    summaryFr:
-      "Sculpture portable en cotte de mailles assemblée anneau par anneau selon un savoir-faire ancestral.",
-    images: [`${R2_PRODUCTS}/armada2.jpg`, `${R2_PRODUCTS}/armada8.jpg`, `${R2_PRODUCTS}/armada11.jpg`],
-    swatches: DEFAULT_SWATCHES.jewelry,
-    specsTh: ["เทคนิค: ห่วงถัก Chainmaille ทำมือ", "วัสดุ: โลหะผสมเกรดอาเตอลิเยร์", "ผลิตในประเทศไทย (1 of 1)"],
-    specsEn: ["Technique: Hand-linked Chainmaille", "Material: Atelier-grade alloy", "Handmade in Thailand (1 of 1)"],
-    specsFr: ["Technique : Cotte de mailles à la main", "Matière : Alliage d'atelier", "Fait main en Thaïlande (1 sur 1)"],
-  },
-  {
-    id: 3,
-    title: "ARMADA No.03 — Macramé Fiber Piece",
-    priceTHB: 3850,
-    category: "fiber",
-    inStock: true,
-    rating: 4.9,
-    reviewCount: 9,
-    materialTh: "งานมาคราเม่และศิลปะเส้นใย",
-    materialEn: "Macramé & Fiber Art",
-    materialFr: "Macramé & Art Textile",
-    summaryTh: "งานถักปมเชือกมาคราเม่ร่วมสมัย ออกแบบให้สวมใส่สบายและมีมิติทางโครงสร้าง",
-    summaryEn: "Sculptural macramé fiber piece knotted by hand for bold texture and lightweight everyday wear.",
-    summaryFr: "Pièce textile en macramé nouée à la main offrant une texture architecturale et légère.",
-    images: [`${R2_PRODUCTS}/armada3.jpg`, `${R2_PRODUCTS}/armada6.jpg`, `${R2_PRODUCTS}/armada9.jpg`],
-    swatches: DEFAULT_SWATCHES.fiber,
-    specsTh: ["เทคนิค: Macramé Hand-knotting", "วัสดุ: เส้นใยธรรมชาติและเชือกถัก", "ปรับระดับสายได้"],
-    specsEn: ["Technique: Hand-knotted Macramé", "Material: Natural cotton & waxed cord", "Adjustable strap"],
-    specsFr: ["Technique : Macramé noué main", "Matière : Coton naturel et cordon ciré", "Bandoulière réglable"],
-  },
-  {
-    id: 4,
-    title: "ARMADA No.04 — Sculptural Pull-Tab Tote",
-    priceTHB: 5400,
-    category: "upcycling",
-    badge: "LIMITED",
-    inStock: true,
-    rating: 5.0,
-    reviewCount: 18,
-    materialTh: "ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล",
-    materialEn: "Upcycled Aluminum Pull-tab",
-    materialFr: "Languettes d'Aluminium Recyclées",
-    summaryTh: "กระเป๋าทรงโท้ตจากฝาดึงกระป๋องอะลูมิเนียม สะท้อนแสงโลหะอย่างมีเอกลักษณ์ในทุกมุมมอง",
-    summaryEn: "Architectural upcycled pull-tab tote engineered for generous daily capacity and luminous metallic sheen.",
-    summaryFr: "Cabas architectural en languettes recyclées offrant un volume généreux et un éclat métallique unique.",
-    images: [`${R2_PRODUCTS}/armada4.jpg`, `${R2_PRODUCTS}/armada7.jpg`, `${R2_PRODUCTS}/armada1.jpg`],
-    swatches: DEFAULT_SWATCHES.upcycling,
-    specsTh: ["วัสดุ: ฝาดึงกระป๋อง 900+ ชิ้น", "ขนาด: 32 × 24 × 10 ซม.", "น้ำหนักเบา แข็งแรง ทนทาน"],
-    specsEn: ["Material: 900+ upcycled pull-tabs", "Dimensions: 32 × 24 × 10 cm", "Lightweight & durable"],
-    specsFr: ["Matière : 900+ languettes recyclées", "Dimensions : 32 × 24 × 10 cm", "Léger et résistant"],
-  },
-  {
-    id: 5,
-    title: "ARMADA No.05 — Bead & Wire Ornament",
-    priceTHB: 3200,
-    category: "jewelry",
-    inStock: true,
-    rating: 5.0,
-    reviewCount: 11,
-    materialTh: "งานร้อยลูกปัดและดัดลวด",
-    materialEn: "Bead Weaving & Wire",
-    materialFr: "Perlage & Travail du Fil",
-    summaryTh: "งานดัดลวดโลหะผสานลูกปัดคัดสรร ถ่ายทอดแรงบันดาลใจจากศิลปะพื้นถิ่นร่วมสมัย",
-    summaryEn: "Intricate bead weaving and hand-coiled wirework inspired by ancestral craft traditions.",
-    summaryFr: "Tissage de perles et fil de métal travaillé à la main inspiré des arts premiers.",
-    images: [`${R2_PRODUCTS}/armada5.jpg`, `${R2_PRODUCTS}/armada14.jpg`],
-    swatches: DEFAULT_SWATCHES.jewelry,
-    specsTh: ["เทคนิค: Wire Wrapping & Bead Weaving", "งานทำมือชิ้นเดียว", "เหมาะสำหรับสวมใส่หรือสะสม"],
-    specsEn: ["Technique: Wire Wrapping & Bead Weaving", "One-of-a-kind handcrafted piece", "Wearable art"],
-    specsFr: ["Technique : Filigrane & Perlage", "Pièce unique faite main", "Art portable"],
-  },
-  {
-    id: 6,
-    title: "ARMADA No.06 — Raw Fiber Silhouette",
-    priceTHB: 3600,
-    category: "fiber",
-    badge: "SOLD OUT",
-    inStock: false,
-    rating: 5.0,
-    reviewCount: 7,
-    materialTh: "งานมาคราเม่และเส้นใยธรรมชาติ",
-    materialEn: "Macramé & Natural Fiber",
-    materialFr: "Macramé & Fibres Naturelles",
-    summaryTh: "ชิ้นงานเส้นใยธรรมชาติทอมือ (สามารถสั่งทำพิเศษแบบ Bespoke ผ่าน LINE OA ได้)",
-    summaryEn: "Hand-knotted natural fiber archive edition. Available for bespoke commission via LINE OA.",
-    summaryFr: "Édition archive en fibres naturelles nouées à la main. Disponible sur commande via LINE OA.",
-    images: [`${R2_PRODUCTS}/armada6.jpg`, `${R2_PRODUCTS}/armada3.jpg`],
-    swatches: DEFAULT_SWATCHES.fiber,
-    specsTh: ["สถานะ: Archive / สั่งทำพิเศษได้", "วัสดุ: เส้นใยธรรมชาติ 100%"],
-    specsEn: ["Status: Archive / Custom order available", "Material: 100% natural fiber"],
-    specsFr: ["Statut : Archive / Commande sur mesure", "Matière : 100% fibres naturelles"],
-  },
-  {
-    id: 7,
-    title: "ARMADA No.07 — Evening Pull-Tab Clutch",
-    priceTHB: 4200,
-    category: "upcycling",
-    badge: "BEST SELLER",
-    inStock: true,
-    rating: 5.0,
-    reviewCount: 16,
-    materialTh: "ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล",
-    materialEn: "Upcycled Aluminum Pull-tab",
-    materialFr: "Languettes d'Aluminium Recyclées",
-    summaryTh: "กระเป๋าถือออกงานดีไซน์เพรียวบาง ถักจากฝาดึงกระป๋องอะลูมิเนียมพร้อมตัวล็อกโลหะ",
-    summaryEn: "Sleek evening silhouette crocheted from reclaimed aluminum tabs—fits phone, cards, and essentials.",
-    summaryFr: "Pochette de soirée élancée crochetée à partir de languettes d'aluminium récupérées.",
-    images: [`${R2_PRODUCTS}/armada7.jpg`, `${R2_PRODUCTS}/armada10.jpg`, `${R2_PRODUCTS}/armada1.jpg`],
-    swatches: DEFAULT_SWATCHES.upcycling,
-    specsTh: ["วัสดุ: ฝาดึงกระป๋องอัปไซเคิล", "ขนาด: 24 × 14 × 5 ซม.", "มาพร้อมสายสะพายถอดได้"],
-    specsEn: ["Material: Upcycled aluminum pull-tabs", "Dimensions: 24 × 14 × 5 cm", "Detachable strap included"],
-    specsFr: ["Matière : Languettes recyclées", "Dimensions : 24 × 14 × 5 cm", "Bandoulière amovible incluse"],
-  },
-  {
-    id: 8,
-    title: "ARMADA No.08 — Forged Wire Sculpture",
-    priceTHB: 3950,
-    category: "jewelry",
-    inStock: true,
-    rating: 4.9,
-    reviewCount: 8,
-    materialTh: "งานดัดลวดและขึ้นรูปโลหะ",
-    materialEn: "Wirework & Metalwork",
-    materialFr: "Filigrane & Métallurgie d'Art",
-    summaryTh: "งานดัดลวดโลหะขึ้นรูปอิสระ ถ่ายทอดเส้นสายประติมากรรมบนเรือนร่าง",
-    summaryEn: "Freeform forged wirework balancing raw industrial tension with refined sculptural poise.",
-    summaryFr: "Filigrane forgé librement alliant tension industrielle et élégance sculpturale.",
-    images: [`${R2_PRODUCTS}/armada8.jpg`, `${R2_PRODUCTS}/armada2.jpg`],
-    swatches: DEFAULT_SWATCHES.jewelry,
-    specsTh: ["เทคนิค: Hand-forged Wirework", "งานทำมือ 100%"],
-    specsEn: ["Technique: Hand-forged Wirework", "100% Handmade"],
-    specsFr: ["Technique : Filigrane forgé main", "100% Fait main"],
-  },
-  {
-    id: 9,
-    title: "ARMADA No.09 — Woven Knot Crossbody",
-    priceTHB: 4100,
-    category: "fiber",
-    inStock: true,
-    rating: 5.0,
-    reviewCount: 6,
-    materialTh: "งานผูกปมเชือกมาคราเม่",
-    materialEn: "Macramé & Knotting",
-    materialFr: "Macramé & Nouage Artisanal",
-    summaryTh: "กระเป๋าสะพายข้างถักปมเชือกประณีต ออกแบบให้ยืดหยุ่นและรับน้ำหนักได้ดี",
-    summaryEn: "Hand-knotted crossbody crafted with dense structural macramé patterns.",
-    summaryFr: "Sac bandoulière noué à la main selon des motifs de macramé denses.",
-    images: [`${R2_PRODUCTS}/armada9.jpg`, `${R2_PRODUCTS}/armada15.jpg`],
-    swatches: DEFAULT_SWATCHES.fiber,
-    specsTh: ["เทคนิค: Structural Macramé", "สายสะพายปรับความยาวได้"],
-    specsEn: ["Technique: Structural Macramé", "Adjustable crossbody strap"],
-    specsFr: ["Technique : Macramé structurel", "Bandoulière réglable"],
-  },
-  {
-    id: 10,
-    title: "ARMADA No.10 — Metallic Tab Shoulder Bag",
-    priceTHB: 4950,
-    category: "upcycling",
-    badge: "LIMITED",
-    inStock: true,
-    rating: 5.0,
-    reviewCount: 19,
-    materialTh: "ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล",
-    materialEn: "Upcycled Aluminum Pull-tab",
-    materialFr: "Languettes d'Aluminium Recyclées",
-    summaryTh: "กระเป๋าสะพายไหล่รุ่นซิกเนเจอร์ ถักสลับลายฝาดึงกระป๋องให้ผิวสัมผัสหรูหรา",
-    summaryEn: "Signature shoulder bag with rhythmic metallic tab weave and reinforced crochet handle.",
-    summaryFr: "Sac épaule signature au tissage rythmique de languettes métalliques.",
-    images: [`${R2_PRODUCTS}/armada10.jpg`, `${R2_PRODUCTS}/armada13.jpg`, `${R2_PRODUCTS}/armada-hero-bag.jpg`],
-    swatches: DEFAULT_SWATCHES.upcycling,
-    specsTh: ["วัสดุ: ฝาดึงกระป๋อง 750+ ชิ้น", "ขนาด: 27 × 17 × 7 ซม.", "ซิปปิดมิดชิดด้านบน"],
-    specsEn: ["Material: 750+ upcycled pull-tabs", "Dimensions: 27 × 17 × 7 cm", "Top zip closure"],
-    specsFr: ["Matière : 750+ languettes recyclées", "Dimensions : 27 × 17 × 7 cm", "Fermeture zippée"],
-  },
   ...([
-    [11, "jewelry", "หัตถศิลป์ห่วงถัก Chainmaille", "Chainmaille Metalwork", "Maillage & Métal Contemporain", 4350],
-    [12, "fiber", "สิ่งทอและเส้นใยธรรมชาติ", "Natural Fiber & Textile", "Textile & Fibres Végétales", 3750],
-    [13, "upcycling", "ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล", "Upcycled Aluminum Pull-tab", "Languettes d'Aluminium Recyclées", 4850],
-    [14, "jewelry", "งานทอลูกปัดและดัดลวด", "Bead & Wire Weaving", "Tissage de Perles & Fil", 3450],
-    [15, "fiber", "ศิลปะเชือกถักมาคราเม่", "Macramé & Rope Art", "Art de la Corde & Macramé", 3900],
-    [16, "upcycling", "ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล", "Upcycled Aluminum Pull-tab", "Languettes d'Aluminium Recyclées", 5100],
-    [17, "jewelry", "เครื่องประดับห่วงถักร่วมสมัย", "Chainmaille & Ornament", "Ornements en Cotte de Mailles", 4400],
-    [18, "fiber", "งานสิ่งทอเส้นใยธรรมชาติ", "Natural Fiber Textile", "Création Textile Naturelle", 3650],
-    [19, "upcycling", "ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล", "Upcycled Aluminum Pull-tab", "Languettes d'Aluminium Recyclées", 5250],
-    [20, "jewelry", "งานดัดลวดและลูกปัดโบราณ", "Wirework & Bead Art", "Filigrane & Perles d'Art", 3800],
-    [21, "fiber", "งานมาคราเม่เพื่อความยั่งยืน", "Macramé & Conscious Craft", "Macramé & Artisanat Conscient", 4150],
-  ] as const).map(([id, category, materialTh, materialEn, materialFr, priceTHB]) => ({
+    [3, "fiber", "ของตกแต่ง / งานมาคราเม่และศิลปะเส้นใย", "Decor / Macramé & Fiber Art", "Décor / Macramé & Art Textile", undefined, true],
+    [4, "upcycling", "กระเป๋า / ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล", "Bag / Upcycled Aluminum Pull-tab", "Sac / Languettes Recyclées", "LIMITED", true],
+    [5, "jewelry", "เครื่องประดับ / งานร้อยลูกปัดและดัดลวด", "Jewelry / Bead Weaving & Wire", "Bijou / Perlage & Fil", undefined, true],
+    [6, "fiber", "ของตกแต่ง / งานมาคราเม่และเส้นใยธรรมชาติ", "Decor / Macramé & Natural Fiber", "Décor / Macramé Naturel", "SOLD OUT", false],
+    [7, "upcycling", "กระเป๋า / ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล", "Bag / Upcycled Aluminum Pull-tab", "Sac / Languettes Recyclées", "BEST SELLER", true],
+    [8, "jewelry", "เครื่องประดับ / งานดัดลวดและขึ้นรูปโลหะ", "Jewelry / Wirework & Metalwork", "Bijou / Filigrane & Métal", undefined, true],
+    [9, "fiber", "กระเป๋า / งานผูกปมเชือกมาคราเม่", "Bag / Macramé & Knotting", "Sac / Macramé & Nouage", undefined, true],
+    [11, "jewelry", "เครื่องประดับ / หัตถศิลป์ห่วงถัก Chainmaille", "Jewelry / Chainmaille Metalwork", "Bijou / Maillage Contemporain", undefined, true],
+    [12, "fiber", "ของตกแต่ง / สิ่งทอและเส้นใยธรรมชาติ", "Decor / Natural Fiber & Textile", "Décor / Textile & Fibres", undefined, true],
+    [14, "jewelry", "เครื่องประดับ / งานทอลูกปัดและดัดลวด", "Jewelry / Bead & Wire Weaving", "Bijou / Tissage & Fil", undefined, true],
+    [15, "fiber", "กระเป๋า / ศิลปะเชือกถักมาคราเม่", "Bag / Macramé & Rope Art", "Sac / Art de la Corde", undefined, true],
+    [16, "upcycling", "กระเป๋า / ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล", "Bag / Upcycled Aluminum Pull-tab", "Sac / Languettes Recyclées", undefined, true],
+    [17, "jewelry", "เครื่องประดับ / ห่วงถักร่วมสมัย", "Jewelry / Chainmaille & Ornament", "Bijou / Ornements Mailles", undefined, true],
+    [18, "fiber", "ของตกแต่ง / งานสิ่งทอเส้นใยธรรมชาติ", "Decor / Natural Fiber Textile", "Décor / Création Textile", undefined, true],
+    [19, "upcycling", "กระเป๋า / ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล", "Bag / Upcycled Aluminum Pull-tab", "Sac / Languettes Recyclées", "1 OF 1", true],
+    [20, "jewelry", "เครื่องประดับ / งานดัดลวดและลูกปัดโบราณ", "Jewelry / Wirework & Bead Art", "Bijou / Filigrane & Perles", undefined, true],
+  ] as const).map(([id, category, materialTh, materialEn, materialFr, badge, inStock]) => ({
     id,
-    title: `ARMADA No.${id}`,
-    priceTHB,
+    title: `ARMADA No.${pad3(id)}`,
+    ...deriveCodes(id, category),
+    priceTHB: null,
     category,
-    badge: id === 13 || id === 19 ? ("1 OF 1" as const) : undefined,
-    inStock: true,
+    badge,
+    inStock,
     rating: 5.0,
     reviewCount: 5 + (id % 9),
     materialTh,
@@ -321,10 +301,21 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     summaryFr:
       "Édition artisanale contemporaine de l'Atelier ArtCrew ARMADA, façonnée à la main.",
     images: [`${R2_PRODUCTS}/armada${id}.jpg`, `${R2_PRODUCTS}/armada1.jpg`],
-    swatches: DEFAULT_SWATCHES[category],
-    specsTh: ["งานทำมือ 100% ในประเทศไทย", "วัสดุอัปไซเคิลและงานฝีมือคัดสรร", "สามารถสั่งปรับแต่งพิเศษผ่าน LINE OA"],
-    specsEn: ["100% Handmade in Thailand", "Curated upcycled & artisanal materials", "Bespoke modifications via LINE OA"],
-    specsFr: ["100% Fait main en Thaïlande", "Matériaux recyclés et artisanaux", "Personnalisation via LINE OA"],
+    specsTh: [
+      "งานทำมือ 100% ในประเทศไทย",
+      "วัสดุอัปไซเคิลและงานฝีมือคัดสรร",
+      "สามารถสั่งปรับแต่งพิเศษผ่าน LINE",
+    ],
+    specsEn: [
+      "100% Handmade in Thailand",
+      "Curated upcycled & artisanal materials",
+      "Bespoke modifications via LINE",
+    ],
+    specsFr: [
+      "100% Fait main en Thaïlande",
+      "Matériaux recyclés et artisanaux",
+      "Personnalisation via LINE",
+    ],
   })),
 ];
 
@@ -359,6 +350,67 @@ export function formatTHB(amount: number): string {
   return `${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ฿`;
 }
 
-export function buildLineOaOrderUrl(message: string): string {
-  return `https://line.me/R/oaMessage/${LINE_OA_HANDLE}/?${encodeURIComponent(message)}`;
+export function buildLineOaOrderUrl(_message?: string): string {
+  return LINE_DIRECT_URL;
+}
+
+export function loadCatalogProducts(): ShopProduct[] {
+  if (typeof window === "undefined") return SHOP_PRODUCTS;
+  try {
+    const raw = localStorage.getItem(CATALOG_STORAGE_KEY);
+    if (!raw) return SHOP_PRODUCTS;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return parsed;
+    }
+  } catch {
+    // Fallback to default catalog
+  }
+  return SHOP_PRODUCTS;
+}
+
+export function saveCatalogProducts(products: ShopProduct[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(products));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function resetCatalogProducts(): ShopProduct[] {
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.removeItem(CATALOG_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+  }
+  return SHOP_PRODUCTS;
+}
+
+/**
+ * Export products to CSV matching the Google Sheet "Product Master Catalog" columns (A-G).
+ */
+export function exportCatalogToCsv(products: ShopProduct[]): string {
+  const headers = [
+    "ชื่อรุ่นสินค้า (Model Name)",
+    "หมวดหมู่ / เทคนิค",
+    "รหัสสินค้า (Code)",
+    "SKU",
+    "ราคา (THB)",
+    "สถานะ / หมายเหตุ",
+    "รูปภาพสินค้า",
+  ];
+  const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+  const rows = products.map((p) => [
+    escape(p.title),
+    escape(p.materialTh),
+    escape(p.productCode),
+    escape(p.sku),
+    p.priceTHB && p.priceTHB > 0 ? p.priceTHB.toFixed(2) : "",
+    escape(p.summaryTh),
+    escape(p.images[0] || ""),
+  ]);
+  return "\uFEFF" + [headers.map(escape).join(","), ...rows.map((r) => r.join(","))].join("\n");
 }

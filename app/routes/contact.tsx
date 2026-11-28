@@ -120,6 +120,19 @@ export default function Contact() {
                   {lang === "th" ? "ปรึกษางานสั่งทำพิเศษ, จองเวิร์กชอป และสอบถามสินค้า" : lang === "fr" ? "Commandes sur mesure, ateliers et informations produits" : "Direct salon inquiries, masterclass reservations & products"}
                 </p>
               </div>
+
+              <a
+                href="https://lin.ee/BIQsjjy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center w-full min-h-[44px] bg-[#06C755] text-[#111111] hover:bg-[#05b34c] font-sans text-xs font-bold tracking-[0.18em] uppercase transition-colors"
+              >
+                {lang === "th"
+                  ? "แอดไลน์ / เปิดแชท LINE ทันที →"
+                  : lang === "fr"
+                  ? "Ouvrir le chat LINE →"
+                  : "Open LINE Chat Directly →"}
+              </a>
             </div>
 
           </div>

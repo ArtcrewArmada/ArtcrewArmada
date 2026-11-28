@@ -6,6 +6,7 @@ import {
   SHOP_PRODUCTS,
   type ShopProduct,
   formatTHB,
+  loadCatalogProducts,
 } from "~/data/shop-products";
 import { ProductDetailView } from "~/components/shop/ProductDetailView";
 import { CartDrawer, type CartItem } from "~/components/shop/CartDrawer";
@@ -18,14 +19,16 @@ export default function Shop() {
   const t = getTranslation(lang);
   const s = (t.home as any).sections?.shop || {};
 
+  const [catalogProducts, setCatalogProducts] = useState<ShopProduct[]>(SHOP_PRODUCTS);
   const [filter, setFilter] = useState("all");
-  const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc">("featured");
+  const [sortBy, setSortBy] = useState<"featured" | "name-asc" | "name-desc">("featured");
   const [selected, setSelected] = useState<ShopProduct | null>(null);
   const [bagItems, setBagItems] = useState<CartItem[]>([]);
   const [isBagOpen, setIsBagOpen] = useState(false);
 
-  // Hydrate bag safely on client
+  // Hydrate bag & catalog safely on client
   useEffect(() => {
+    setCatalogProducts(loadCatalogProducts());
     try {
       const saved = localStorage.getItem(BAG_STORAGE_KEY);
       if (saved) {
@@ -55,14 +58,14 @@ export default function Shop() {
   const filtered = useMemo(() => {
     const base =
       filter === "all"
-        ? SHOP_PRODUCTS
-        : SHOP_PRODUCTS.filter((p) => p.category === filter);
+        ? catalogProducts
+        : catalogProducts.filter((p) => p.category === filter);
 
-    if (sortBy === "price-asc") {
-      return [...base].sort((a, b) => a.priceTHB - b.priceTHB);
+    if (sortBy === "name-asc") {
+      return [...base].sort((a, b) => a.title.localeCompare(b.title));
     }
-    if (sortBy === "price-desc") {
-      return [...base].sort((a, b) => b.priceTHB - a.priceTHB);
+    if (sortBy === "name-desc") {
+      return [...base].sort((a, b) => b.title.localeCompare(a.title));
     }
     return base;
   }, [filter, sortBy]);
@@ -77,25 +80,23 @@ export default function Shop() {
     }
   };
 
-  const handleAddToBag = (product: ShopProduct, swatch: string, quantity: number) => {
+  const handleAddToBag = (product: ShopProduct, quantity: number) => {
     setBagItems((prev) => {
-      const idx = prev.findIndex(
-        (item) => item.product.id === product.id && item.swatch === swatch
-      );
+      const idx = prev.findIndex((item) => item.product.id === product.id);
       if (idx > -1) {
         const next = [...prev];
         next[idx] = { ...next[idx], quantity: next[idx].quantity + quantity };
         return next;
       }
-      return [...prev, { product, swatch, quantity }];
+      return [...prev, { product, quantity }];
     });
   };
 
-  const handleUpdateQty = (productId: number, swatch: string, delta: number) => {
+  const handleUpdateQty = (productId: number, delta: number) => {
     setBagItems((prev) =>
       prev
         .map((item) =>
-          item.product.id === productId && item.swatch === swatch
+          item.product.id === productId
             ? { ...item, quantity: item.quantity + delta }
             : item
         )
@@ -103,18 +104,16 @@ export default function Shop() {
     );
   };
 
-  const handleRemoveItem = (productId: number, swatch: string) => {
-    setBagItems((prev) =>
-      prev.filter((item) => !(item.product.id === productId && item.swatch === swatch))
-    );
+  const handleRemoveItem = (productId: number) => {
+    setBagItems((prev) => prev.filter((item) => item.product.id !== productId));
   };
 
   const totalBagCount = bagItems.reduce((sum, i) => sum + i.quantity, 0);
 
   const relatedProducts = useMemo(() => {
     if (!selected) return [];
-    return SHOP_PRODUCTS.filter((p) => p.id !== selected.id).slice(0, 4);
-  }, [selected]);
+    return catalogProducts.filter((p) => p.id !== selected.id).slice(0, 4);
+  }, [selected, catalogProducts]);
 
   return (
     <div className="pb-24">
@@ -140,8 +139,8 @@ export default function Shop() {
             lang={lang}
             onBack={() => setSelected(null)}
             onSelectProduct={handleSelectProduct}
-            onAddToBag={(p, sw, qty) => {
-              handleAddToBag(p, sw, qty);
+            onAddToBag={(p, qty) => {
+              handleAddToBag(p, qty);
               setIsBagOpen(true);
             }}
           />
@@ -154,10 +153,10 @@ export default function Shop() {
             desc={
               s.desc ||
               (lang === "th"
-                ? "เลือกชมและสั่งซื้อผลงานหัตถศิลป์อัปไซเคิลทำมือ พร้อมเชื่อมต่อสั่งซื้อและสั่งทำพิเศษผ่าน LINE OA"
+                ? "เลือกชมและสั่งซื้อผลงานหัตถศิลป์อัปไซเคิลทำมือ พร้อมเชื่อมต่อสั่งซื้อและสั่งทำพิเศษผ่าน LINE"
                 : lang === "fr"
-                ? "Explorez et commandez nos créations artisanales recyclées, avec service sur mesure via LINE OA."
-                : "Explore and acquire handcrafted upcycled wearable art, with direct bespoke ordering via LINE OA.")
+                ? "Explorez et commandez nos créations artisanales recyclées, avec service sur mesure via LINE."
+                : "Explore and acquire handcrafted upcycled wearable art, with direct bespoke ordering via LINE.")
             }
           />
 
@@ -194,11 +193,11 @@ export default function Shop() {
                     <option value="featured">
                       {lang === "th" ? "แนะนำ (Featured)" : "Featured"}
                     </option>
-                    <option value="price-asc">
-                      {lang === "th" ? "ราคา: ต่ำ → สูง" : "Price: Low to High"}
+                    <option value="name-asc">
+                      {lang === "th" ? "ชื่อรุ่น: A → Z" : "Name: A to Z"}
                     </option>
-                    <option value="price-desc">
-                      {lang === "th" ? "ราคา: สูง → ต่ำ" : "Price: High to Low"}
+                    <option value="name-desc">
+                      {lang === "th" ? "ชื่อรุ่น: Z → A" : "Name: Z to A"}
                     </option>
                   </select>
                 </div>
@@ -257,18 +256,20 @@ export default function Shop() {
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-1">
-                      <span className="font-sans text-xs font-semibold text-[#F5F2EA]">
-                        {formatTHB(product.priceTHB)}
-                      </span>
+                      {product.priceTHB && product.priceTHB > 0 ? (
+                        <span className="font-sans text-xs font-semibold text-[#F5F2EA]">
+                          {formatTHB(product.priceTHB)}
+                        </span>
+                      ) : (
+                        <span className="font-sans text-[10px] tracking-wider uppercase text-[#B08A3E]">
+                          {lang === "th" ? "สอบถามราคา" : lang === "fr" ? "Sur demande" : "Inquire"}
+                        </span>
+                      )}
                       {product.inStock ? (
                         <button
                           type="button"
                           onClick={() => {
-                            handleAddToBag(
-                              product,
-                              product.swatches[0]?.name || "Default",
-                              1
-                            );
+                            handleAddToBag(product, 1);
                             setIsBagOpen(true);
                           }}
                           className="font-sans text-[10px] font-bold tracking-widest uppercase px-3 py-1.5 border border-[#B08A3E]/50 text-[#B08A3E] hover:bg-[#B08A3E] hover:text-[#111111] transition-colors cursor-pointer"
@@ -290,22 +291,22 @@ export default function Shop() {
               ))}
             </div>
 
-            {/* Bespoke & LINE OA Banner */}
+            {/* Bespoke & LINE Banner */}
             <div className="border border-[#B08A3E]/25 bg-[#111111] p-10 text-center space-y-4 mt-12">
               <span className="font-sans text-[10px] font-bold tracking-[0.35em] uppercase text-[#B08A3E] block">
-                Bespoke & LINE OA Concierge
+                Bespoke & LINE Concierge
               </span>
               <h3 className="font-serif-display text-2xl md:text-3xl font-light text-[#F5F2EA]">
                 {lang === "th"
-                  ? "ต้องการสั่งทำสีพิเศษหรือสอบถามผ่าน LINE OA?"
+                  ? "ต้องการสั่งทำสีพิเศษหรือสอบถามผ่าน LINE?"
                   : lang === "fr"
-                  ? "Commandes sur mesure via LINE OA"
+                  ? "Commandes sur mesure via LINE"
                   : "Looking for Bespoke Colors or Custom Dimensions?"}
               </h3>
               <p className="font-sans text-xs text-[#AFAFA9] leading-relaxed max-w-lg mx-auto">
                 {lang === "th"
-                  ? "พูดคุยกับทีมช่างฝีมือของเราโดยตรงผ่าน LINE Official Account หรือหน้าติดต่อเรา"
-                  : "Chat directly with our atelier team on LINE Official Account or visit our contact page."}
+                  ? "พูดคุยกับทีมช่างฝีมือของเราโดยตรงผ่าน LINE หรือหน้าติดต่อเรา"
+                  : "Chat directly with our atelier team on LINE or visit our contact page."}
               </p>
               <div className="flex flex-wrap justify-center gap-3 pt-2">
                 <button
@@ -313,7 +314,7 @@ export default function Shop() {
                   onClick={() => setIsBagOpen(true)}
                   className="font-sans text-[10px] font-bold tracking-widest uppercase px-7 py-3 bg-[#B08A3E] text-[#111111] hover:bg-[#C69F4E] transition-colors cursor-pointer"
                 >
-                  {lang === "th" ? "เปิดถุงช้อปปิ้ง / LINE OA" : "Open Bag / LINE OA"}
+                  {lang === "th" ? "เปิดถุงช้อปปิ้ง / LINE" : "Open Bag / LINE"}
                 </button>
                 <Link
                   to={`/${lang}/contact`}

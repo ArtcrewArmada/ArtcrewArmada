@@ -131,22 +131,24 @@ html[lang="fr"] .font-serif-display,
   font-family: var(--font-serif);
 }
 
-html,
-body {
-  background-color: var(--color-armada-charcoal);
-  color: var(--color-armada-paper);
-  font-family: var(--font-sans);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  margin: 0;
-  padding: 0;
-}
+@layer base {
+  html,
+  body {
+    background-color: var(--color-armada-charcoal);
+    color: var(--color-armada-paper);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    margin: 0;
+    padding: 0;
+  }
 
-/* Heading defaults */
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-serif);
-  color: var(--color-armada-paper);
+  /* Heading defaults */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-serif);
+    color: var(--color-armada-paper);
+  }
 }
 
 /* Text selection */

@@ -7,7 +7,7 @@ const R2_OUR_STORY = "https://pub-fbe4c0b88b1c4967a575e56eb5f39ecf.r2.dev/Our%20
 const storyImg = (n: number) => `${R2_OUR_STORY}/Our%20Story${n}.jpg`;
 const FOUNDER_PORTRAIT = `${R2_OUR_STORY}/Wipawadee%20Lopez/Wipawadee%20Lopez-workbench.jpg`;
 
-const ARCHIVE_NUMS = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+const ARCHIVE_NUMS = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
 
 export default function About() {
   const params = useParams();

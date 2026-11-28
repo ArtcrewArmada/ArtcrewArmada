@@ -1,8 +1,16 @@
 import { useState, useEffect } from "react";
-import { Outlet, Link, useLocation } from "react-router";
+import { Outlet, Link, useLocation, useLoaderData } from "react-router";
 import { Logo } from "~/components/branding/logo";
+import { getSessionUser } from "~/services/auth.server";
+import { canAccessAdmin } from "~/services/rbac";
+
+export async function loader({ request }: { request: Request }) {
+  const user = await getSessionUser(request);
+  return { user };
+}
 
 export default function AppLayout() {
+  const { user } = useLoaderData<typeof loader>();
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -21,6 +29,7 @@ export default function AppLayout() {
     { to: "/app/messages", label: "Messages", icon: "messages" },
     { to: "/app/resources", label: "Resources", icon: "resources" },
     { to: "/app/settings", label: "Settings", icon: "settings" },
+    { to: "/admin", label: "Admin CMS", icon: "projects" },
   ];
 
   // Mobile Bottom Nav Main Items
@@ -154,15 +163,23 @@ export default function AppLayout() {
             <div className="w-8 h-8 rounded-full bg-armada-sand/20 border border-armada-sand flex items-center justify-center font-bold text-xs text-armada-sand">
               U
             </div>
-            <div className="flex flex-col">
-              <span className="font-sans text-[10px] font-bold tracking-wider uppercase text-armada-ivory">
-                Artisan Member
+            <div className="flex flex-col min-w-0">
+              <span className="font-sans text-[10px] font-bold tracking-wider uppercase text-armada-ivory truncate">
+                {user ? user.name : "Member / Guest"}
               </span>
-              <span className="font-sans text-[8px] text-armada-ivory/40 uppercase">
-                armada.th2025@gmail.com
+              <span className="font-sans text-[8px] text-armada-ivory/50 uppercase truncate">
+                {user ? `${user.role.replace("_", " ")} • ${user.email}` : "เข้าสู่ระบบแอดมินที่ /admin"}
               </span>
             </div>
           </div>
+          {!user || !canAccessAdmin(user.role) ? (
+            <Link
+              to="/admin"
+              className="mt-3 block text-center py-1.5 border border-armada-sand/30 text-armada-sand hover:bg-armada-sand hover:text-armada-navy font-sans text-[9px] font-bold uppercase tracking-widest transition-colors"
+            >
+              Admin Sign In →
+            </Link>
+          ) : null}
         </div>
       </aside>
 

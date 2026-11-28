@@ -3,12 +3,10 @@ import {
   type ShopProduct,
   LINE_OA_HANDLE,
   buildLineOaOrderUrl,
-  formatTHB,
 } from "~/data/shop-products";
 
 export interface CartItem {
   product: ShopProduct;
-  swatch: string;
   quantity: number;
 }
 
@@ -17,8 +15,8 @@ interface CartDrawerProps {
   items: CartItem[];
   lang: string;
   onClose: () => void;
-  onUpdateQty: (productId: number, swatch: string, delta: number) => void;
-  onRemoveItem: (productId: number, swatch: string) => void;
+  onUpdateQty: (productId: number, delta: number) => void;
+  onRemoveItem: (productId: number) => void;
   onClearCart: () => void;
 }
 
@@ -37,24 +35,16 @@ export function CartDrawer({
 
   if (!isOpen) return null;
 
-  const subtotal = items.reduce(
-    (sum, item) => sum + item.product.priceTHB * item.quantity,
-    0
-  );
-
   const orderLines = items.map(
     (item, i) =>
-      `${i + 1}. ${item.product.title} (${item.swatch}) × ${item.quantity} = ${formatTHB(
-        item.product.priceTHB * item.quantity
-      )}`
+      `${i + 1}. ${item.product.title} [SKU: ${item.product.sku}] × ${item.quantity}`
   );
 
   const lineOrderMessage = [
     lang === "th"
-      ? "สวัสดีครับ/ค่ะ ต้องการสั่งซื้อสินค้าจาก ArtCrew ARMADA:"
-      : "Hello ArtCrew ARMADA, I would like to place an order:",
+      ? "สวัสดีครับ/ค่ะ ต้องการสั่งซื้อ/สอบถามราคาสินค้าจาก ArtCrew ARMADA:"
+      : "Hello ArtCrew ARMADA, I would like to inquire/order:",
     ...orderLines,
-    `${lang === "th" ? "ยอดรวมทั้งหมด" : "Subtotal"}: ${formatTHB(subtotal)}`,
     customerNote.trim()
       ? `${lang === "th" ? "หมายเหตุ" : "Note"}: ${customerNote.trim()}`
       : "",
@@ -132,22 +122,22 @@ export function CartDrawer({
 
               <div className="border border-[#06C755]/40 bg-[#111111] p-5 space-y-4 text-center">
                 <span className="inline-block px-3 py-1 bg-[#06C755]/15 text-[#06C755] font-sans text-[10px] font-bold tracking-[0.2em] uppercase">
-                  LINE Official Account • {LINE_OA_HANDLE}
+                  LINE
                 </span>
                 <h3 className="font-serif-display text-xl text-[#F5F2EA]">
                   {lang === "th"
-                    ? "ส่งคำสั่งซื้อผ่าน LINE OA"
-                    : "Complete Order via LINE OA"}
+                    ? "ส่งคำสั่งซื้อผ่าน LINE"
+                    : "Complete Order via LINE"}
                 </h3>
                 <img
                   src="/images/contact/line-qr.png"
-                  alt="LINE Official Account QR Code"
+                  alt="LINE QR Code"
                   className="w-40 h-40 mx-auto border border-[#F5F2EA]/15 bg-white p-1.5 object-contain"
                 />
                 <p className="font-sans text-xs text-[#AFAFA9] leading-relaxed">
                   {lang === "th"
                     ? "กดปุ่มเปิดแชท LINE ด้านล่าง หรือสแกน QR Code แล้วกดคัดลอกสรุปรายการสั่งซื้อส่งให้แอดมินได้เลยครับ"
-                    : "Tap below to open LINE OA with your pre-filled order, or scan the QR code and paste your order summary."}
+                    : "Tap below to open LINE with your pre-filled order, or scan the QR code and paste your order summary."}
                 </p>
               </div>
 
@@ -179,11 +169,12 @@ export function CartDrawer({
                 href={buildLineOaOrderUrl(lineOrderMessage)}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={handleCopyOrder}
                 className="w-full min-h-[48px] bg-[#06C755] text-[#111111] hover:bg-[#05b34c] flex items-center justify-center font-sans text-xs font-bold tracking-[0.2em] uppercase transition-colors"
               >
                 {lang === "th"
-                  ? "เปิดแชท LINE OA เพื่อสั่งซื้อ →"
-                  : "Open LINE OA Chat →"}
+                  ? "สั่งซื้อ/สอบถาม ผ่าน LINE →"
+                  : "Order / Inquire via LINE →"}
               </a>
             </div>
           ) : (
@@ -191,7 +182,7 @@ export function CartDrawer({
             <>
               {items.map((item) => (
                 <div
-                  key={`${item.product.id}-${item.swatch}`}
+                  key={item.product.id}
                   className="flex gap-4 pb-5 border-b border-[#F5F2EA]/10"
                 >
                   <img
@@ -206,19 +197,18 @@ export function CartDrawer({
                       </h3>
                       <button
                         type="button"
-                        onClick={() => onRemoveItem(item.product.id, item.swatch)}
+                        onClick={() => onRemoveItem(item.product.id)}
                         className="text-[#AFAFA9]/60 hover:text-red-400 text-xs cursor-pointer"
                         aria-label="Remove item"
                       >
                         ✕
                       </button>
                     </div>
-                    <p className="font-sans text-[11px] text-[#AFAFA9]">{item.swatch}</p>
                     <div className="flex items-center justify-between pt-2">
                       <div className="flex items-center border border-[#F5F2EA]/20">
                         <button
                           type="button"
-                          onClick={() => onUpdateQty(item.product.id, item.swatch, -1)}
+                          onClick={() => onUpdateQty(item.product.id, -1)}
                           className="w-7 h-7 text-xs text-[#F5F2EA] hover:text-[#B08A3E] cursor-pointer"
                         >
                           −
@@ -228,14 +218,14 @@ export function CartDrawer({
                         </span>
                         <button
                           type="button"
-                          onClick={() => onUpdateQty(item.product.id, item.swatch, 1)}
+                          onClick={() => onUpdateQty(item.product.id, 1)}
                           className="w-7 h-7 text-xs text-[#F5F2EA] hover:text-[#B08A3E] cursor-pointer"
                         >
                           +
                         </button>
                       </div>
-                      <span className="font-sans text-xs font-semibold text-[#F5F2EA]">
-                        {formatTHB(item.product.priceTHB * item.quantity)}
+                      <span className="font-sans text-[10px] tracking-wider uppercase text-[#B08A3E]">
+                        {lang === "th" ? "รอประเมินราคา" : "Price on inquiry"}
                       </span>
                     </div>
                   </div>
@@ -270,10 +260,11 @@ export function CartDrawer({
           <div className="p-6 border-t border-[#F5F2EA]/10 bg-[#111111] space-y-4">
             <div className="flex items-center justify-between">
               <span className="font-sans text-xs tracking-widest uppercase text-[#AFAFA9]">
-                {lang === "th" ? "ยอดรวม (Subtotal)" : "Subtotal"}
+                {lang === "th" ? "จำนวนรายการทั้งหมด" : "Total Pieces"}
               </span>
               <span className="font-serif-display text-2xl text-[#B08A3E]">
-                {formatTHB(subtotal)}
+                {items.reduce((s, i) => s + i.quantity, 0)}{" "}
+                {lang === "th" ? "ชิ้น" : "pcs"}
               </span>
             </div>
 
@@ -283,10 +274,10 @@ export function CartDrawer({
               className="w-full min-h-[48px] bg-[#B08A3E] text-[#111111] hover:bg-[#C69F4E] font-sans text-xs font-bold tracking-[0.22em] uppercase transition-colors cursor-pointer"
             >
               {lang === "th"
-                ? "สั่งซื้อผ่าน LINE OA →"
+                ? "สั่งซื้อ/สอบถาม ผ่าน LINE →"
                 : lang === "fr"
-                ? "Commander via LINE OA →"
-                : "Checkout via LINE OA →"}
+                ? "Commander / Demander via LINE →"
+                : "Order / Inquire via LINE →"}
             </button>
 
             <button

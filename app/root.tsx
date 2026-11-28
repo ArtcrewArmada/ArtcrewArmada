@@ -13,8 +13,25 @@ import "./app.css";
 
 export const meta: MetaFunction = () => {
   return [
-    { title: "ARTcrew ARMADA - Creation & Craft House" },
-    { name: "description", content: "Values from Craft, Connecting People to Sustainable Innovation." },
+    { title: "ARTcrew ARMADA — Upcycled Eco-Luxury Craft & Creation House" },
+    {
+      name: "description",
+      content:
+        "ARTcrew ARMADA & Armada L'ATELIER — Contemporary Eco-Luxury handbags and wearable art handcrafted from upcycled aluminum pull-tabs and Cotton Wax macramé in Thailand.",
+    },
+    { property: "og:type", content: "website" },
+    { property: "og:title", content: "ARTcrew ARMADA — Creation & Craft House" },
+    {
+      property: "og:description",
+      content:
+        "From Material to Meaning: Contemporary Eco-Luxury upcycled handbags and artisanal jewelry crafted in Thailand.",
+    },
+    {
+      property: "og:image",
+      content:
+        "https://pub-fbe4c0b88b1c4967a575e56eb5f39ecf.r2.dev/Products/armada-paris-hero.jpg",
+    },
+    { name: "twitter:card", content: "summary_large_image" },
   ];
 };
 
@@ -58,6 +75,32 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: "ARTcrew ARMADA",
+              alternateName: "Armada L'ATELIER",
+              url: "https://artcrewarmada.com",
+              logo: "https://artcrewarmada.com/logo-artcrew.jpg",
+              founder: {
+                "@type": "Person",
+                name: "Wipawadee Lopez",
+              },
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: "Nonthaburi",
+                addressCountry: "TH",
+              },
+              sameAs: [
+                "https://www.instagram.com/armada.th",
+                "https://www.facebook.com/ArtcrewArmada",
+              ],
+            }),
+          }}
+        />
       </head>
       <body className="antialiased">
         {children}

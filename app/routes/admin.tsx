@@ -1,6 +1,66 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { Form, Link, data, useActionData, useLoaderData } from "react-router";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
+import { ProductCatalogManager } from "~/components/admin/ProductCatalogManager";
+import { RoleManager, loadManagedAccounts } from "~/components/admin/RoleManager";
+import {
+  authenticateUser,
+  clearSessionCookie,
+  createSessionCookie,
+  getSessionUser,
+  type CustomUserRecord,
+} from "~/services/auth.server";
+import {
+  canAccessAdmin,
+  canManageRoles,
+  type SessionUser,
+} from "~/services/rbac";
+
+export async function loader({ request }: { request: Request }) {
+  const user = await getSessionUser(request);
+  return { user };
+}
+
+export async function action({ request }: { request: Request }) {
+  const formData = await request.formData();
+  const intent = String(formData.get("intent") || "");
+
+  if (intent === "logout") {
+    return data(
+      { ok: true, error: null },
+      { headers: { "Set-Cookie": clearSessionCookie() } }
+    );
+  }
+
+  if (intent === "login") {
+    const email = String(formData.get("email") || "");
+    const password = String(formData.get("password") || "");
+    const customUsersRaw = String(formData.get("customUsersJson") || "[]");
+    let customUsers: CustomUserRecord[] = [];
+    try {
+      const parsed = JSON.parse(customUsersRaw);
+      if (Array.isArray(parsed)) customUsers = parsed;
+    } catch {
+      customUsers = [];
+    }
+
+    const user = await authenticateUser(email, password, customUsers);
+    if (!user) {
+      return data(
+        { ok: false, error: "อีเมลหรือรหัสผ่านไม่ถูกต้อง (Invalid credentials)" },
+        { status: 401 }
+      );
+    }
+
+    return data(
+      { ok: true, error: null },
+      { headers: { "Set-Cookie": await createSessionCookie(user) } }
+    );
+  }
+
+  return data({ ok: false, error: "Unknown action" }, { status: 400 });
+}
 
 interface ContentItem {
   id: number;
@@ -61,7 +121,15 @@ const INITIAL_CONTENTS: ContentItem[] = [
 ];
 
 export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState<"overview" | "contents" | "config" | "media">("overview");
+  const { user } = useLoaderData<typeof loader>();
+  const actionData = useActionData<typeof action>();
+  const [customUsersJson, setCustomUsersJson] = useState("[]");
+
+  useEffect(() => {
+    setCustomUsersJson(JSON.stringify(loadManagedAccounts()));
+  }, []);
+
+  const [activeTab, setActiveTab] = useState<"overview" | "products" | "contents" | "config" | "media" | "roles">("products");
   const [contents, setContents] = useState<ContentItem[]>(INITIAL_CONTENTS);
   
   // Editor State
@@ -235,10 +303,106 @@ export default function AdminDashboard() {
     setMediaUploadUrl("");
   };
 
+  const sessionUser: SessionUser | null = user ?? null;
+  const isAuthorized = sessionUser && canAccessAdmin(sessionUser.role);
+  const showRoleTab = sessionUser && canManageRoles(sessionUser.role);
+  const showConfigTab = sessionUser?.role === "super_admin";
+
+  if (!isAuthorized) {
+    return (
+      <div className="min-h-screen bg-[#111111] text-[#F5F2EA] flex items-center justify-center p-6">
+        <div className="w-full max-w-md border border-[#B08A3E]/30 bg-[#161616] p-8 sm:p-10 space-y-6 shadow-2xl">
+          <div className="space-y-2 text-center">
+            <span className="font-sans text-[10px] font-bold tracking-[0.3em] uppercase text-[#B08A3E] block">
+              ARTcrew ARMADA • RBAC
+            </span>
+            <h1 className="font-serif-display text-3xl text-[#F5F2EA]">
+              Admin & Operator Sign In
+            </h1>
+            <p className="font-sans text-xs text-[#AFAFA9]">
+              เข้าสู่ระบบสำหรับ Super Admin (Dev), Admin และ Operator
+            </p>
+          </div>
+
+          {sessionUser && !canAccessAdmin(sessionUser.role) && (
+            <div className="border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200 space-y-2">
+              <p>
+                บัญชี <strong>{sessionUser.email}</strong> อยู่ในสิทธิ์{" "}
+                <strong className="uppercase">{sessionUser.role}</strong> ไม่สามารถเข้าถึงระบบ Admin ได้
+              </p>
+              <Form method="post">
+                <input type="hidden" name="intent" value="logout" />
+                <button
+                  type="submit"
+                  className="underline text-[#B08A3E] cursor-pointer text-[11px] font-bold uppercase"
+                >
+                  ออกจากระบบเพื่อเปลี่ยนบัญชี
+                </button>
+              </Form>
+            </div>
+          )}
+
+          {actionData?.error && (
+            <div className="border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-300">
+              {actionData.error}
+            </div>
+          )}
+
+          <Form method="post" className="space-y-4">
+            <input type="hidden" name="intent" value="login" />
+            <input type="hidden" name="customUsersJson" value={customUsersJson} />
+
+            <label className="block space-y-1.5">
+              <span className="font-sans text-[10px] font-bold tracking-widest uppercase text-[#AFAFA9] block">
+                Email
+              </span>
+              <input
+                type="email"
+                name="email"
+                required
+                placeholder="name@artcrewarmada.com"
+                className="w-full bg-[#111111] border border-[#F5F2EA]/20 px-4 py-3 text-sm text-[#F5F2EA] focus:outline-none focus:border-[#B08A3E]"
+              />
+            </label>
+
+            <label className="block space-y-1.5">
+              <span className="font-sans text-[10px] font-bold tracking-widest uppercase text-[#AFAFA9] block">
+                Password
+              </span>
+              <input
+                type="password"
+                name="password"
+                required
+                placeholder="••••••••"
+                className="w-full bg-[#111111] border border-[#F5F2EA]/20 px-4 py-3 text-sm text-[#F5F2EA] focus:outline-none focus:border-[#B08A3E]"
+              />
+            </label>
+
+            <button
+              type="submit"
+              className="w-full py-3.5 bg-[#B08A3E] hover:bg-[#C69F4E] text-[#111111] font-sans text-xs font-bold tracking-[0.22em] uppercase transition-colors cursor-pointer"
+            >
+              เข้าสู่ระบบแอดมิน
+            </button>
+          </Form>
+
+          <div className="pt-4 border-t border-[#F5F2EA]/10 flex items-center justify-between text-[11px] font-sans text-[#AFAFA9]">
+            <Link to="/th" className="hover:text-[#B08A3E]">
+              ← กลับหน้าเว็บไซต์หลัก
+            </Link>
+            <Link to="/app/dashboard" className="hover:text-[#B08A3E]">
+              Member Portal →
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-armada-ivory flex">
+    <div className="min-h-screen bg-armada-ivory flex flex-col md:flex-row">
       {/* 1. Admin Sidebar Navigation */}
-      <aside className="w-64 bg-armada-navy text-armada-ivory flex flex-col border-r border-armada-sand/20">
+      <aside className="w-full md:w-64 shrink-0 bg-armada-navy text-armada-ivory flex flex-col border-b md:border-b-0 md:border-r border-armada-sand/20">
         <div className="p-6 border-b border-armada-ivory/5 space-y-2">
           <span className="font-sans text-[8px] font-bold tracking-[0.3em] uppercase text-armada-sand block">
             ARMADA Admin Panel
@@ -261,6 +425,17 @@ export default function AdminDashboard() {
           </button>
           
           <button
+            onClick={() => { setActiveTab("products"); setIsCreatingNew(false); setEditingContent(null); }}
+            className={`font-sans text-[10px] font-bold tracking-widest uppercase py-3 px-6 text-left border-l-2 transition-calm ${
+              activeTab === "products"
+                ? "border-armada-sand bg-armada-ivory/5 text-armada-sand"
+                : "border-transparent text-armada-ivory/60 hover:text-armada-ivory hover:bg-armada-ivory/5"
+            }`}
+          >
+            Products & SKU (จัดการสินค้า)
+          </button>
+
+          <button
             onClick={() => { setActiveTab("contents"); }}
             className={`font-sans text-[10px] font-bold tracking-widest uppercase py-3 px-6 text-left border-l-2 transition-calm ${
               activeTab === "contents"
@@ -271,16 +446,18 @@ export default function AdminDashboard() {
             Content & SEO (เนื้อหาบทความ)
           </button>
 
-          <button
-            onClick={() => { setActiveTab("config"); setIsCreatingNew(false); setEditingContent(null); }}
-            className={`font-sans text-[10px] font-bold tracking-widest uppercase py-3 px-6 text-left border-l-2 transition-calm ${
-              activeTab === "config"
-                ? "border-armada-sand bg-armada-ivory/5 text-armada-sand"
-                : "border-transparent text-armada-ivory/60 hover:text-armada-ivory hover:bg-armada-ivory/5"
-            }`}
-          >
-            App Navigation (จัดการระบบ)
-          </button>
+          {showConfigTab && (
+            <button
+              onClick={() => { setActiveTab("config"); setIsCreatingNew(false); setEditingContent(null); }}
+              className={`font-sans text-[10px] font-bold tracking-widest uppercase py-3 px-6 text-left border-l-2 transition-calm ${
+                activeTab === "config"
+                  ? "border-armada-sand bg-armada-ivory/5 text-armada-sand"
+                  : "border-transparent text-armada-ivory/60 hover:text-armada-ivory hover:bg-armada-ivory/5"
+              }`}
+            >
+              App Navigation (Dev Only)
+            </button>
+          )}
 
           <button
             onClick={() => { setActiveTab("media"); setIsCreatingNew(false); setEditingContent(null); }}
@@ -292,15 +469,47 @@ export default function AdminDashboard() {
           >
             Media Library (คลังรูปภาพ)
           </button>
+
+          {showRoleTab && (
+            <button
+              onClick={() => { setActiveTab("roles"); setIsCreatingNew(false); setEditingContent(null); }}
+              className={`font-sans text-[10px] font-bold tracking-widest uppercase py-3 px-6 text-left border-l-2 transition-calm ${
+                activeTab === "roles"
+                  ? "border-armada-sand bg-armada-ivory/5 text-armada-sand"
+                  : "border-transparent text-armada-ivory/60 hover:text-armada-ivory hover:bg-armada-ivory/5"
+              }`}
+            >
+              Roles & Operators (จัดการสิทธิ์)
+            </button>
+          )}
         </nav>
 
-        <div className="p-6 border-t border-armada-ivory/5 text-[9px] font-sans text-armada-ivory/30 tracking-wider">
-          SYSTEM: v1.2.0 • PROD
+        <div className="p-6 border-t border-armada-ivory/10 space-y-3">
+          <div className="space-y-0.5">
+            <span className="inline-block px-2 py-0.5 bg-[#B08A3E] text-[#111111] font-sans text-[9px] font-bold uppercase tracking-wider">
+              {sessionUser.role.replace("_", " ")}
+            </span>
+            <p className="font-sans text-xs font-semibold text-armada-ivory truncate pt-1">
+              {sessionUser.name}
+            </p>
+            <p className="font-sans text-[10px] text-armada-ivory/50 truncate">
+              {sessionUser.email}
+            </p>
+          </div>
+          <Form method="post">
+            <input type="hidden" name="intent" value="logout" />
+            <button
+              type="submit"
+              className="w-full py-2 border border-armada-ivory/20 hover:border-armada-sand text-armada-ivory/80 hover:text-armada-sand font-sans text-[10px] font-bold uppercase tracking-widest cursor-pointer transition-colors"
+            >
+              Sign Out
+            </button>
+          </Form>
         </div>
       </aside>
 
       {/* 2. Main Workspace Canvas */}
-      <main className="flex-grow p-10 overflow-y-auto space-y-8">
+      <main className="flex-1 min-w-0 p-6 md:p-10 overflow-y-auto space-y-8">
         
         {/* Active view header */}
         <div className="flex justify-between items-center border-b border-armada-navy/10 pb-6">
@@ -310,9 +519,11 @@ export default function AdminDashboard() {
             </span>
             <h1 className="font-headline font-light text-4xl text-armada-navy">
               {activeTab === "overview" && "Dashboard Overview"}
+              {activeTab === "products" && "Product Master Catalog & SKU"}
               {activeTab === "contents" && (isCreatingNew ? "Create Article" : editingContent ? "Edit Article" : "Articles & SEO Management")}
               {activeTab === "config" && "Web Application Config"}
               {activeTab === "media" && "Media & Asset Storage"}
+              {activeTab === "roles" && "Roles & Operator Access"}
             </h1>
           </div>
 
@@ -324,6 +535,10 @@ export default function AdminDashboard() {
         </div>
 
         {/* Tab content renderer */}
+        {activeTab === "products" && <ProductCatalogManager />}
+        {activeTab === "roles" && showRoleTab && (
+          <RoleManager currentUserRole={sessionUser.role} />
+        )}
         
         {/* A. OVERVIEW TAB */}
         {activeTab === "overview" && (

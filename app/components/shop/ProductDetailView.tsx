@@ -4,6 +4,7 @@ import {
   SAMPLE_REVIEWS,
   formatTHB,
   buildLineOaOrderUrl,
+  LINE_DIRECT_URL,
 } from "~/data/shop-products";
 
 interface ProductDetailViewProps {
@@ -12,7 +13,7 @@ interface ProductDetailViewProps {
   lang: string;
   onBack: () => void;
   onSelectProduct: (product: ShopProduct) => void;
-  onAddToBag: (product: ShopProduct, swatchName: string, quantity: number) => void;
+  onAddToBag: (product: ShopProduct, quantity: number) => void;
 }
 
 export function ProductDetailView({
@@ -24,10 +25,10 @@ export function ProductDetailView({
   onAddToBag,
 }: ProductDetailViewProps) {
   const [activeImgIdx, setActiveImgIdx] = useState(0);
-  const [selectedSwatch, setSelectedSwatch] = useState(product.swatches[0]?.name || "Default");
   const [quantity, setQuantity] = useState(1);
   const [openAccordion, setOpenAccordion] = useState<"specs" | "shipping" | "ask" | null>("specs");
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [lineCopied, setLineCopied] = useState(false);
 
   const getMaterial = (p: ShopProduct) =>
     lang === "th" ? p.materialTh : lang === "fr" ? p.materialFr : p.materialEn;
@@ -38,15 +39,15 @@ export function ProductDetailView({
 
   const handleAdd = () => {
     if (!product.inStock) return;
-    onAddToBag(product, selectedSwatch, quantity);
+    onAddToBag(product, quantity);
     setAddedFeedback(true);
     setTimeout(() => setAddedFeedback(false), 1800);
   };
 
   const directLineMsg =
     lang === "th"
-      ? `สวัสดีครับ/ค่ะ สนใจสั่งซื้อ/สอบถาม:\n• สินค้า: ${product.title}\n• สี/วัสดุ: ${selectedSwatch}\n• จำนวน: ${quantity} ชิ้น\n• ราคา: ${formatTHB(product.priceTHB * quantity)}`
-      : `Hello ArtCrew ARMADA, I'd like to order/inquire:\n• Item: ${product.title}\n• Finish: ${selectedSwatch}\n• Qty: ${quantity}\n• Total: ${formatTHB(product.priceTHB * quantity)}`;
+      ? `สวัสดีครับ/ค่ะ สนใจสั่งซื้อ/สอบถาม:\n• สินค้า: ${product.title}\n• รหัส/SKU: ${product.productCode} / ${product.sku}\n• จำนวน: ${quantity} ชิ้น`
+      : `Hello ArtCrew ARMADA, I'd like to order/inquire:\n• Item: ${product.title}\n• SKU: ${product.sku}\n• Qty: ${quantity}`;
 
   return (
     <div className="max-w-7xl mx-auto px-6 md:px-10 py-10 space-y-20">
@@ -118,41 +119,23 @@ export function ProductDetailView({
               </span>
             </div>
 
-            <div className="pt-2 flex items-baseline gap-3">
-              <span className="font-serif-display text-3xl text-[#F5F2EA]">
-                {formatTHB(product.priceTHB)}
+            <div className="pt-2 flex flex-wrap items-baseline gap-4">
+              {product.priceTHB && product.priceTHB > 0 ? (
+                <span className="font-serif-display text-3xl text-[#F5F2EA]">
+                  {formatTHB(product.priceTHB)}
+                </span>
+              ) : (
+                <span className="font-sans text-xs font-bold tracking-[0.2em] uppercase text-[#B08A3E]">
+                  {lang === "th"
+                    ? "สอบถามราคาและรายละเอียดผ่าน LINE"
+                    : lang === "fr"
+                    ? "Prix sur demande via LINE"
+                    : "Price upon inquiry via LINE"}
+                </span>
+              )}
+              <span className="font-mono text-[11px] text-[#AFAFA9]/80">
+                CODE: {product.productCode} • SKU: {product.sku}
               </span>
-              <span className="font-sans text-[11px] text-[#AFAFA9]/70">
-                {lang === "th" ? "รวมภาษีแล้ว" : lang === "fr" ? "Taxes incluses" : "Tax included."}
-              </span>
-            </div>
-          </div>
-
-          {/* Swatches */}
-          <div className="space-y-3">
-            <p className="font-sans text-xs tracking-wider uppercase text-[#AFAFA9]">
-              {lang === "th" ? "สี / ผิวสัมผัส" : lang === "fr" ? "FINITION" : "COLOR / FINISH"} —{" "}
-              <span className="text-[#F5F2EA] font-semibold">{selectedSwatch}</span>
-            </p>
-            <div className="flex flex-wrap gap-2.5">
-              {product.swatches.map((sw) => {
-                const active = selectedSwatch === sw.name;
-                return (
-                  <button
-                    key={sw.name}
-                    type="button"
-                    onClick={() => setSelectedSwatch(sw.name)}
-                    title={sw.name}
-                    aria-label={sw.name}
-                    className={`w-8 h-8 rounded-full border-2 transition-transform cursor-pointer ${
-                      active
-                        ? "border-[#B08A3E] scale-110 ring-2 ring-[#B08A3E]/30"
-                        : "border-[#F5F2EA]/25 hover:scale-105"
-                    }`}
-                    style={{ backgroundColor: sw.hex }}
-                  />
-                );
-              })}
             </div>
           </div>
 
@@ -182,8 +165,8 @@ export function ProductDetailView({
                     ? "En stock, prêt à être expédié"
                     : "In stock, ready to ship"
                   : lang === "th"
-                  ? "สินค้าหมดชั่วคราว (สั่งทำพิเศษผ่าน LINE OA ได้)"
-                  : "Sold out (Available for bespoke order via LINE OA)"}
+                  ? "สินค้าหมดชั่วคราว (สั่งทำพิเศษผ่าน LINE ได้)"
+                  : "Sold out (Available for bespoke order via LINE)"}
               </span>
             </div>
           </div>
@@ -239,28 +222,37 @@ export function ProductDetailView({
               </button>
             </div>
 
-            {/* Direct LINE OA Order / Custom Inquiry */}
+            {/* Direct LINE Order / Custom Inquiry */}
             <a
               href={buildLineOaOrderUrl(directLineMsg)}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => {
+                if (typeof navigator !== "undefined" && navigator.clipboard) {
+                  navigator.clipboard.writeText(directLineMsg).catch(() => {});
+                  setLineCopied(true);
+                  setTimeout(() => setLineCopied(false), 3000);
+                }
+              }}
               className="w-full min-h-[48px] border border-[#06C755]/60 bg-[#06C755]/10 text-[#F5F2EA] hover:bg-[#06C755] hover:text-[#111111] flex items-center justify-center gap-2.5 font-sans text-xs font-bold tracking-[0.2em] uppercase transition-colors"
             >
-              <span>LINE OA</span>
-              <span>•</span>
               <span>
-                {lang === "th"
-                  ? "สั่งซื้อ / สอบถามผ่าน LINE ทันที"
+                {lineCopied
+                  ? lang === "th"
+                    ? "คัดลอกข้อมูลสินค้าแล้ว — วางในแชท LINE ได้เลย ✓"
+                    : "Product info copied — paste in LINE ✓"
+                  : lang === "th"
+                  ? "สั่งซื้อ/สอบถาม"
                   : lang === "fr"
-                  ? "Commander via LINE OA"
-                  : "Order / Inquire via LINE OA"}
+                  ? "Commander / Demander"
+                  : "Order / Inquire"}
               </span>
             </a>
 
             <p className="font-sans text-[11px] text-[#AFAFA9]/80 leading-relaxed">
               {lang === "th"
-                ? "หากต้องการปรับขนาด สายสะพาย หรือสั่งทำสีเฉพาะตัว สามารถแจ้งผ่าน LINE OA ได้โดยตรง"
-                : "For special custom requests or modifications, message our atelier directly on LINE OA."}
+                ? "หากต้องการปรับขนาด สายสะพาย หรือสั่งทำสีเฉพาะตัว สามารถแจ้งผ่าน LINE ได้โดยตรง"
+                : "For special custom requests or modifications, message our atelier directly on LINE."}
             </p>
           </div>
 
@@ -289,16 +281,27 @@ export function ProductDetailView({
                 title: lang === "th" ? "การจัดส่งและการดูแล (SHIPPING & CARE)" : "SHIPPING & RETURNS",
                 body:
                   lang === "th"
-                    ? "จัดส่งภายใน 2–3 วันทำการในประเทศไทย และ 7–14 วันสำหรับต่างประเทศ สามารถเช็ดทำความสะอาดด้วยผ้านุ่มแห้ง"
-                    : "Dispatched within 2–3 business days in Thailand (7–14 days worldwide). Wipe gently with a soft dry cloth.",
+                    ? "จัดส่งภายใน 2–3 วันทำการในประเทศไทย สามารถเช็ดทำความสะอาดด้วยผ้านุ่มแห้ง"
+                    : "Dispatched within 2–3 business days in Thailand. Wipe gently with a soft dry cloth.",
               },
               {
                 key: "ask" as const,
-                title: lang === "th" ? "สอบถามเพิ่มเติม (ASK VIA LINE OA)" : "ASK A QUESTION",
-                body:
-                  lang === "th"
-                    ? "แอด LINE Official Account (@artcrewarmada) เพื่อขอดูภาพมุมเพิ่มเติมหรือสั่งทำ Bespoke"
-                    : "Connect with our studio on LINE Official Account (@artcrewarmada) for additional photos or custom commissions.",
+                title: lang === "th" ? "สอบถามเพิ่มเติม (ASK VIA LINE)" : "ASK A QUESTION",
+                body: (
+                  <>
+                    {lang === "th"
+                      ? "ติดต่อสอบถาม ขอดูภาพมุมเพิ่มเติม หรือสั่งทำ Bespoke ได้ที่ "
+                      : "Connect with our studio for additional photos or custom commissions via "}
+                    <a
+                      href={LINE_DIRECT_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#06C755] underline hover:text-[#F5F2EA] transition-colors"
+                    >
+                      LINE ({LINE_DIRECT_URL})
+                    </a>
+                  </>
+                ),
               },
             ].map((acc) => {
               const isOpen = openAccordion === acc.key;
@@ -413,7 +416,9 @@ export function ProductDetailView({
                 <h3 className="font-serif-display text-sm text-[#F5F2EA] group-hover:text-[#B08A3E] truncate">
                   {rel.title}
                 </h3>
-                <p className="font-sans text-xs text-[#AFAFA9]">{formatTHB(rel.priceTHB)}</p>
+                <p className="font-sans text-[10px] uppercase tracking-wider text-[#B08A3E]">
+                  {lang === "th" ? "ชมรายละเอียด" : "View Piece"}
+                </p>
               </div>
             </button>
           ))}

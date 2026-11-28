@@ -59,10 +59,10 @@ const UI_COPY = {
         img: `${R2_PRODUCTS}/armada1.jpg`,
       },
       {
-        id: 2,
-        title: "ARMADA No.02",
-        material: "งานห่วงถักโลหะและศิลปะร่วมสมัย",
-        img: `${R2_PRODUCTS}/armada2.jpg`,
+        id: 4,
+        title: "ARMADA No.04",
+        material: "ฝาดึงกระป๋องอะลูมิเนียมอัปไซเคิล",
+        img: `${R2_PRODUCTS}/armada4.jpg`,
       },
       {
         id: 7,
@@ -132,10 +132,10 @@ const UI_COPY = {
         img: `${R2_PRODUCTS}/armada1.jpg`,
       },
       {
-        id: 2,
-        title: "ARMADA No.02",
-        material: "Chainmaille & Metal Art",
-        img: `${R2_PRODUCTS}/armada2.jpg`,
+        id: 4,
+        title: "ARMADA No.04",
+        material: "Upcycled Aluminum Pull-tab",
+        img: `${R2_PRODUCTS}/armada4.jpg`,
       },
       {
         id: 7,
@@ -205,10 +205,10 @@ const UI_COPY = {
         img: `${R2_PRODUCTS}/armada1.jpg`,
       },
       {
-        id: 2,
-        title: "ARMADA No.02",
-        material: "Cotte de Mailles & Art Métallique",
-        img: `${R2_PRODUCTS}/armada2.jpg`,
+        id: 4,
+        title: "ARMADA No.04",
+        material: "Languettes d'Aluminium Recyclées",
+        img: `${R2_PRODUCTS}/armada4.jpg`,
       },
       {
         id: 7,
